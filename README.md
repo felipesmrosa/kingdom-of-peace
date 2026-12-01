@@ -2,7 +2,7 @@
 
 App de treinos feito pra usar no celular, na academia. Calendário com o plano da semana, check-in de presença, cronômetro e registro de carga, séries e repetições.
 
-Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar com o Google em Ajustes, também na nuvem (Firebase: Authentication e Firestore), sincronizando entre aparelhos. Sem entrar, tudo continua funcionando só no aparelho. Dá pra instalar na tela inicial como se fosse um app (PWA) e ele abre mesmo sem internet.
+Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar com o Google em Ajustes, também na nuvem (Firebase: Authentication e Firestore), sincronizando entre aparelhos. O login é obrigatório: o app só abre depois de entrar. Dá pra instalar na tela inicial como se fosse um app (PWA) e ele abre mesmo sem internet.
 
 ## O que ele faz
 
