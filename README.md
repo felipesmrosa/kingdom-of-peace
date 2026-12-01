@@ -11,6 +11,7 @@ Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar c
 - **Calendário**: o mês inteiro com o que foi feito, o que faltou, o que está planejado e o que foi pulado. Tocando em um dia você vê o treino, confirma que foi (com o tempo), marca que não foi, ou abre o registro. Resumo do mês com a % do plano cumprido.
 - **Treinos**: a lista dos seus treinos em cima (cada um com uma cor) e a semana embaixo mostrando qual treino cai em cada dia. Cada treino tem nome, dias da semana, exercícios (séries, repetições alvo e quantas séries são de aquecimento, ordem editável) e, se quiser, **Cardio** com a meta em minutos.
 - **Evolução**: treinos por semana, totais, e a curva de carga, 1RM estimado ou volume de cada exercício, com a melhor série.
+- **Grupo**: painel pra treinar com amigos, em abas. Placar (pódio e classificação por treinos, tempo, volume e sequência), Evolução de cada pessoa, Recordes por exercício e Comparar (todo mundo no mesmo gráfico). Entra-se com um código de convite, e cada pessoa compartilha só números, nunca séries, observações ou nomes de treino.
 - **Registro**: qualquer treino pode ser reaberto depois pra editar tempo, séries, cargas e observações.
 - **Ajustes**: login com Google e sincronização, backup em arquivo `.json` (baixar e importar) e instruções de instalação.
 
@@ -46,7 +47,7 @@ Precisa abrir por `https` (ou `localhost`). Depois de publicar, por exemplo na V
 
 ## Firebase
 
-O projeto usa o Firebase `kingdom-of-peace-e6c8a`. Os dados ficam em `users/{uid}/routines` e `users/{uid}/sessions`. As regras de segurança estão em `firestore.rules` (cada pessoa acessa só o que é dela) e precisam ser publicadas no console do Firebase. A config pode ser trocada por variáveis `NEXT_PUBLIC_FIREBASE_*`.
+O projeto usa o Firebase `kingdom-of-peace-e6c8a`. Os dados ficam em `users/{uid}/routines` e `users/{uid}/sessions`. Os grupos ficam em `groups/{código}`, com o resumo de cada pessoa em `groups/{código}/members/{uid}`. As regras de segurança estão em `firestore.rules` (cada pessoa acessa só o que é dela) e precisam ser publicadas no console do Firebase. A config pode ser trocada por variáveis `NEXT_PUBLIC_FIREBASE_*`.
 
 ## Sobre os dados
 

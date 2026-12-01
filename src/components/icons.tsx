@@ -44,6 +44,14 @@ export const IconChart = (p: SVGProps<SVGSVGElement>) => (
   </Base>
 );
 
+export const IconUsers = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+    <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.9.7 3.1 2.5 3.5 5.2" />
+  </Base>
+);
+
 export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
   <Base {...p}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />

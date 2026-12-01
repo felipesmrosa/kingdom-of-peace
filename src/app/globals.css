@@ -16,6 +16,8 @@
   --color-on-saffron: var(--on-saffron);
   --color-rose: var(--rose);
   --color-on-rose: var(--on-rose);
+  --color-plum: var(--plum);
+  --color-sky: var(--sky);
 }
 
 :root {
@@ -33,6 +35,8 @@
   --on-saffron: #14213d;
   --rose: #c4495b;
   --on-rose: #ffffff;
+  --plum: #7c4dff;
+  --sky: #0b9aaa;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,6 +55,8 @@
     --on-saffron: #14213d;
     --rose: #e3707f;
     --on-rose: #0f1626;
+    --plum: #b69cff;
+    --sky: #4fd1e0;
   }
 }
 

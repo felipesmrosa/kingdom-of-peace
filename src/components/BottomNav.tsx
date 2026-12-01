@@ -6,13 +6,14 @@ import type { ComponentType, SVGProps } from "react";
 import { useStore } from "@/lib/store";
 import { useNow } from "@/lib/hooks";
 import { formatClock } from "@/lib/dates";
-import { IconCalendar, IconChart, IconDumbbell, IconToday } from "./icons";
+import { IconCalendar, IconChart, IconDumbbell, IconToday, IconUsers } from "./icons";
 
 const TABS: { href: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { href: "/", label: "Hoje", Icon: IconToday },
   { href: "/calendario", label: "Calendário", Icon: IconCalendar },
   { href: "/treinos", label: "Treinos", Icon: IconDumbbell },
   { href: "/evolucao", label: "Evolução", Icon: IconChart },
+  { href: "/grupo", label: "Grupo", Icon: IconUsers },
 ];
 
 export function BottomNav() {
@@ -23,7 +24,7 @@ export function BottomNav() {
       <ActiveBar />
       <nav
         aria-label="Principal"
-        className="grid grid-cols-4 border-t border-line bg-surface/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur"
+        className="grid grid-cols-5 border-t border-line bg-surface/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur"
       >
         {TABS.map(({ href, label, Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -35,7 +36,7 @@ export function BottomNav() {
               className="flex flex-col items-center gap-1 pb-2 text-xs font-semibold"
             >
               <span
-                className={`grid h-8 w-16 place-items-center rounded-full transition ${
+                className={`grid h-8 w-14 place-items-center rounded-full transition ${
                   active ? "bg-royal/15 text-royal" : "text-muted"
                 }`}
               >

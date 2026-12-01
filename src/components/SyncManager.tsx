@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { startSync } from "@/lib/sync";
+import { startGroupSync } from "@/lib/groups";
 
 /** Acompanha o login e liga a sincronização com a nuvem enquanto tiver alguém logado. */
 export function SyncManager() {
@@ -36,7 +37,12 @@ export function SyncManager() {
 
   useEffect(() => {
     if (!uid) return;
-    return startSync(uid);
+    const stopSync = startSync(uid);
+    const stopGroup = startGroupSync(uid);
+    return () => {
+      stopSync();
+      stopGroup();
+    };
   }, [uid]);
 
   return null;

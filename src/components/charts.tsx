@@ -128,3 +128,89 @@ export function BarChart({ bars, title }: { bars: Bar[]; title: string }) {
     </svg>
   );
 }
+
+export type Series = { id: string; label: string; color: string; values: (number | null)[] };
+
+/** Várias linhas no mesmo gráfico, uma por pessoa. `labels` são os pontos do eixo X. */
+export function MultiLineChart({
+  series,
+  labels,
+  unit,
+  title,
+}: {
+  series: Series[];
+  labels: string[];
+  unit: string;
+  title: string;
+}) {
+  const w = 320;
+  const h = 190;
+  const pl = 38;
+  const pr = 12;
+  const pt = 12;
+  const pb = 26;
+  const all = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
+  if (all.length === 0 || labels.length === 0) return null;
+  const max = Math.max(1, ...all) * 1.12;
+  const x = (i: number) => (labels.length === 1 ? pl + (w - pl - pr) / 2 : pl + (i * (w - pl - pr)) / (labels.length - 1));
+  const y = (v: number) => pt + (h - pt - pb) * (1 - v / max);
+  const fmt = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1).replace(".", ",")}k` : String(Math.round(v)));
+
+  const mid = labels.length > 4 ? Math.floor((labels.length - 1) / 2) : -1;
+
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      role="img"
+      aria-label={`${title} (${unit}): ${series
+        .map((s) => `${s.label} terminou em ${s.values.filter((v) => v !== null).slice(-1)[0] ?? 0}`)
+        .join(", ")}`}
+      className="w-full"
+    >
+      {[0, 0.5, 1].map((t) => {
+        const yy = pt + (h - pt - pb) * t;
+        return <line key={t} x1={pl} x2={w - pr} y1={yy} y2={yy} stroke="var(--line)" strokeWidth="1" />;
+      })}
+      <text x={pl - 6} y={y(max) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
+        {fmt(max)}
+      </text>
+      <text x={pl - 6} y={y(0) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
+        0
+      </text>
+      {series.map((s) => {
+        let d = "";
+        let pen = false;
+        s.values.forEach((v, i) => {
+          if (v === null) {
+            pen = false;
+            return;
+          }
+          d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `;
+          pen = true;
+        });
+        const lastIdx = s.values.reduce<number>((a, v, i) => (v !== null ? i : a), -1);
+        return (
+          <g key={s.id}>
+            <path d={d} fill="none" stroke={s.color} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
+            {lastIdx >= 0 && (
+              <circle cx={x(lastIdx)} cy={y(s.values[lastIdx] as number)} r="5" fill={s.color} stroke="var(--surface)" strokeWidth="2" />
+            )}
+          </g>
+        );
+      })}
+      <text x={x(0)} y={h - 6} textAnchor="start" fontSize="11" fill="var(--muted)">
+        {labels[0]}
+      </text>
+      {mid > 0 && (
+        <text x={x(mid)} y={h - 6} textAnchor="middle" fontSize="11" fill="var(--muted)">
+          {labels[mid]}
+        </text>
+      )}
+      {labels.length > 1 && (
+        <text x={x(labels.length - 1)} y={h - 6} textAnchor="end" fontSize="11" fill="var(--muted)">
+          {labels[labels.length - 1]}
+        </text>
+      )}
+    </svg>
+  );
+}
