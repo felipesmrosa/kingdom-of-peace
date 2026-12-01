@@ -47,6 +47,18 @@ function me(): AuthUser {
   return u;
 }
 
+/** Troca o erro genérico por um que diga o que fazer. */
+function explain(e: unknown, fallback: string): string {
+  const code = (e as { code?: string }).code ?? "";
+  if (code === "permission-denied") {
+    return "O Firestore bloqueou essa ação. Publique as regras novas (arquivo firestore.rules) no console do Firebase, em Firestore, Regras.";
+  }
+  if (code === "unavailable" || code === "failed-precondition") {
+    return "Sem conexão com o Firebase agora. Confira a internet e tente de novo.";
+  }
+  return `${fallback} (${code || "erro desconhecido"})`;
+}
+
 const fail = (error: string) => {
   useGroup.setState({ error });
   return false;
@@ -70,8 +82,8 @@ export async function createGroup(rawName: string): Promise<boolean> {
       return true;
     }
     return false;
-  } catch {
-    return fail("Não consegui criar o grupo. Confira a internet e as regras do Firestore.");
+  } catch (e) {
+    return fail(explain(e, "Não consegui criar o grupo."));
   }
 }
 
@@ -91,8 +103,8 @@ export async function joinGroup(rawCode: string): Promise<boolean> {
     }
     await setDoc(profileRef(user.uid), { groupId: id });
     return true;
-  } catch {
-    return fail("Não consegui entrar no grupo. Confira o código e a internet.");
+  } catch (e) {
+    return fail(explain(e, "Não consegui entrar no grupo."));
   }
 }
 
@@ -106,8 +118,8 @@ export async function leaveGroup(): Promise<boolean> {
     await updateDoc(doc(db, "groups", group.id), { memberUids: arrayRemove(user.uid) });
     await setDoc(profileRef(user.uid), { groupId: null });
     return true;
-  } catch {
-    return fail("Não consegui sair do grupo agora. Tente de novo.");
+  } catch (e) {
+    return fail(explain(e, "Não consegui sair do grupo."));
   }
 }
 
