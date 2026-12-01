@@ -7,6 +7,7 @@ import { useHydrated } from "@/lib/hooks";
 import { knownExercises } from "@/lib/stats";
 import { EXERCISE_CATALOG } from "@/lib/catalog";
 import { BottomNav } from "./BottomNav";
+import { SyncManager } from "./SyncManager";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
@@ -33,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {hydrated ? children : <Splash />}
       </main>
       {hydrated && !inSession && <BottomNav />}
+      {hydrated && <SyncManager />}
       {/* Sugestões de nome para qualquer campo de exercício */}
       <datalist id="exercise-catalog">
         {names.map((n) => (

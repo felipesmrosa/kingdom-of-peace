@@ -220,7 +220,7 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const str = (x: unknown, fallback = "") => (typeof x === "string" ? x : fallback);
 const num = (x: unknown, fallback = 0) => (typeof x === "number" && Number.isFinite(x) ? x : fallback);
 
-function sanitizeRoutine(x: unknown): Routine | null {
+export function sanitizeRoutine(x: unknown): Routine | null {
   if (!isObj(x) || typeof x.id !== "string") return null;
   return {
     id: x.id,
@@ -241,7 +241,7 @@ function sanitizeRoutine(x: unknown): Routine | null {
   };
 }
 
-function sanitizeSession(x: unknown): Session | null {
+export function sanitizeSession(x: unknown): Session | null {
   if (!isObj(x) || typeof x.id !== "string") return null;
   if (typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
   if (!STATUSES.includes(x.status as SessionStatus)) return null;

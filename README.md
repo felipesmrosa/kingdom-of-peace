@@ -2,7 +2,7 @@
 
 App de treinos feito pra usar no celular, na academia. Calendário com o plano da semana, check-in de presença, cronômetro e registro de carga, séries e repetições.
 
-Por enquanto é só o front: tudo fica salvo no próprio aparelho (`localStorage`), sem conta e sem servidor. Dá pra instalar na tela inicial como se fosse um app (PWA) e ele abre mesmo sem internet.
+Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar com o Google em Ajustes, também na nuvem (Firebase: Authentication e Firestore), sincronizando entre aparelhos. Sem entrar, tudo continua funcionando só no aparelho. Dá pra instalar na tela inicial como se fosse um app (PWA) e ele abre mesmo sem internet.
 
 ## O que ele faz
 
@@ -12,7 +12,7 @@ Por enquanto é só o front: tudo fica salvo no próprio aparelho (`localStorage
 - **Treinos**: a lista dos seus treinos em cima (cada um com uma cor) e a semana embaixo mostrando qual treino cai em cada dia. Cada treino tem nome, dias da semana, exercícios (séries, repetições alvo e quantas séries são de aquecimento, ordem editável) e, se quiser, **Cardio** com a meta em minutos.
 - **Evolução**: treinos por semana, totais, e a curva de carga, 1RM estimado ou volume de cada exercício, com a melhor série.
 - **Registro**: qualquer treino pode ser reaberto depois pra editar tempo, séries, cargas e observações.
-- **Ajustes**: backup em arquivo `.json` (baixar e importar) e instruções de instalação.
+- **Ajustes**: login com Google e sincronização, backup em arquivo `.json` (baixar e importar) e instruções de instalação.
 
 ## Rodando
 
@@ -43,6 +43,10 @@ Precisa abrir por `https` (ou `localhost`). Depois de publicar, por exemplo na V
 
 - **iPhone**: abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.
 - **Android**: abra no Chrome, toque no menu e escolha Instalar app.
+
+## Firebase
+
+O projeto usa o Firebase `kingdom-of-peace-e6c8a`. Os dados ficam em `users/{uid}/routines` e `users/{uid}/sessions`. As regras de segurança estão em `firestore.rules` (cada pessoa acessa só o que é dela) e precisam ser publicadas no console do Firebase. A config pode ser trocada por variáveis `NEXT_PUBLIC_FIREBASE_*`.
 
 ## Sobre os dados
 

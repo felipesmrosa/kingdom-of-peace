@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
+import { signInWithGoogle, signOutUser, useAuth } from "@/lib/auth";
 import { todayKey } from "@/lib/dates";
 import type { BackupFile } from "@/lib/types";
 import { Button, PageHeader } from "@/components/ui";
@@ -12,6 +13,8 @@ export default function ConfigPage() {
   const importData = useStore((s) => s.importData);
   const resetAll = useStore((s) => s.resetAll);
   const fileRef = useRef<HTMLInputElement>(null);
+  const auth = useAuth();
+  const [signing, setSigning] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const exportBackup = () => {
@@ -49,7 +52,8 @@ export default function ConfigPage() {
   };
 
   const reset = () => {
-    if (!window.confirm("Apagar todos os treinos e registros deste aparelho? Isso não dá pra desfazer.")) return;
+    const where = auth.status === "in" ? "deste aparelho e da nuvem" : "deste aparelho";
+    if (!window.confirm(`Apagar todos os treinos e registros ${where}? Isso não dá pra desfazer.`)) return;
     resetAll();
     setMessage({ ok: true, text: "Tudo apagado." });
   };
@@ -60,10 +64,74 @@ export default function ConfigPage() {
 
       <div className="flex flex-col gap-5 px-5">
         <section className="rounded-3xl bg-surface p-5">
+          <h2 className="text-lg font-bold">Conta e nuvem</h2>
+          {auth.status === "in" && auth.user ? (
+            <>
+              <div className="mt-3 flex items-center gap-3">
+                {auth.user.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={auth.user.photo} alt="" referrerPolicy="no-referrer" className="size-11 rounded-full" />
+                ) : (
+                  <span className="grid size-11 place-items-center rounded-full bg-royal text-lg font-bold text-on-royal">
+                    {(auth.user.name || auth.user.email || "?").slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate font-bold">{auth.user.name || "Conta Google"}</p>
+                  <p className="truncate text-sm text-muted">{auth.user.email}</p>
+                </div>
+              </div>
+              <p
+                role="status"
+                className={`mt-3 rounded-2xl p-3 text-sm font-semibold ${
+                  auth.sync === "error" ? "bg-rose/15 text-rose" : "bg-moss/15 text-ink"
+                }`}
+              >
+                {auth.sync === "ok" && "Salvo na nuvem. Seus treinos aparecem em qualquer aparelho em que você entrar."}
+                {auth.sync === "syncing" && "Sincronizando com a nuvem..."}
+                {auth.sync === "error" &&
+                  "Não consegui sincronizar. Seus dados continuam salvos neste aparelho e sobem quando der."}
+                {auth.sync === "off" && "Conectando..."}
+              </p>
+              <div className="mt-4">
+                <Button onClick={() => signOutUser()}>Sair da conta</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-muted">
+                Entre com o Google pra guardar seus treinos na nuvem. Assim você não perde nada ao trocar de
+                celular, e o que já está neste aparelho sobe junto. Sem entrar, o app continua funcionando
+                normalmente, só neste aparelho.
+              </p>
+              <div className="mt-4">
+                <Button
+                  variant="primary"
+                  disabled={signing || auth.status === "loading"}
+                  onClick={async () => {
+                    setSigning(true);
+                    await signInWithGoogle();
+                    setSigning(false);
+                  }}
+                >
+                  {signing ? "Abrindo o Google..." : "Entrar com Google"}
+                </Button>
+              </div>
+              {auth.error && (
+                <p role="alert" className="mt-3 rounded-2xl bg-rose/15 p-3 text-sm font-semibold text-rose">
+                  {auth.error}
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
           <h2 className="text-lg font-bold">Seus dados</h2>
           <p className="mt-1 text-sm text-muted">
-            Tudo fica salvo só neste aparelho, sem conta e sem internet. Se trocar de celular ou limpar os
-            dados do navegador, você perde tudo. Baixe um backup de vez em quando.
+            {auth.status === "in"
+              ? "Seus dados ficam neste aparelho e na nuvem. Mesmo assim, vale baixar um backup de vez em quando."
+              : "Sem conta, tudo fica salvo só neste aparelho. Se trocar de celular ou limpar os dados do navegador, você perde tudo. Entre na conta acima ou baixe um backup de vez em quando."}
           </p>
           <p className="num mt-3 text-sm">
             <span className="font-bold">{routines.length}</span> treinos no plano,{" "}
