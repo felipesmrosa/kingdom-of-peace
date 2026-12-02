@@ -9,6 +9,7 @@ import { lastSets, useStore } from "@/lib/store";
 import { uid } from "@/lib/id";
 import { formatClock, formatVolume } from "@/lib/dates";
 import { sessionVolume, setsDone } from "@/lib/stats";
+import { copyText, workoutText } from "@/lib/share";
 import { useNow } from "@/lib/hooks";
 import type { CardioLog, ExerciseLog } from "@/lib/types";
 import { AddExerciseSheet } from "@/components/AddExerciseSheet";
@@ -62,6 +63,7 @@ export default function SessaoPage() {
   const [finishOpen, setFinishOpen] = useState(false);
   const [minutes, setMinutes] = useState(60);
   const [notes, setNotes] = useState("");
+  const [copied, setCopied] = useState<"ok" | "erro" | null>(null);
 
   // Sem treino em andamento não há o que mostrar aqui.
   useEffect(() => {
@@ -162,6 +164,14 @@ export default function SessaoPage() {
     setMinutes(Math.max(1, Math.round(elapsed / 60)));
     setNotes(active.notes);
     setFinishOpen(true);
+  };
+
+  const copy = async () => {
+    // Cardio rodando entra com o tempo que já passou.
+    const cur = cardioRunning(active.cardio) && active.cardio ? finishCardio(active.cardio, Date.now()) : active.cardio;
+    const ok = await copyText(workoutText({ ...active, cardio: cur }));
+    setCopied(ok ? "ok" : "erro");
+    setTimeout(() => setCopied(null), 2500);
   };
 
   const save = () => {
@@ -341,6 +351,9 @@ export default function SessaoPage() {
 
         <Button variant="done" className="mt-5 w-full" disabled={minutes < 1} onClick={save}>
           Salvar treino
+        </Button>
+        <Button className="mt-2 w-full" onClick={copy}>
+          {copied === "ok" ? "Copiado! Cola no WhatsApp" : copied === "erro" ? "Não deu pra copiar" : "Copiar treino"}
         </Button>
         <Button className="mt-2 w-full" onClick={() => setFinishOpen(false)}>
           Continuar treinando
