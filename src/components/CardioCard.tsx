@@ -41,7 +41,7 @@ export function CardioCard({
 
   // Vibra uma vez quando bate a meta.
   useEffect(() => {
-    if (reached) navigator.vibrate?.([250, 120, 250]);
+    if (reached) navigator.vibrate?.([1200, 150, 1200, 150, 2000]);
   }, [reached]);
 
   return (

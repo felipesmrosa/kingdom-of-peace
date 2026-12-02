@@ -120,7 +120,7 @@ export default function SessaoPage() {
         notify("Descanso acabou", "Hora da próxima série.", { tag: "descanso", url: "/sessao" });
       }
     } else {
-      navigator.vibrate?.([700, 200, 700, 200, 1200]);
+      navigator.vibrate?.([1500, 150, 1500, 150, 1500, 150, 2500]);
     }
     const t = setTimeout(() => setRest(null), 3500);
     return () => clearTimeout(t);
