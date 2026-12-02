@@ -13,6 +13,7 @@ export default function ConfigPage() {
   const routines = useStore((s) => s.routines);
   const sessions = useStore((s) => s.sessions);
   const water = useStore((s) => s.water);
+  const meals = useStore((s) => s.meals);
   const importData = useStore((s) => s.importData);
   const resetAll = useStore((s) => s.resetAll);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -31,6 +32,7 @@ export default function ConfigPage() {
       routines,
       sessions,
       water,
+      meals,
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");

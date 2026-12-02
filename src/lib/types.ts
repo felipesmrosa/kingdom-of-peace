@@ -86,6 +86,21 @@ export type WaterDay = {
   goal: number;
 };
 
+/** Uma refeição livre: o que foi comido, quanto (se souber), kcal (se souber) e uma foto opcional. */
+export type FreeMeal = {
+  id: string;
+  /** AAAA-MM-DD */
+  date: string;
+  what: string;
+  /** quantidade em texto livre (ex.: "2 fatias", "300 g"). Vazio se não souber. */
+  qty: string;
+  /** null quando não sabe */
+  kcal: number | null;
+  /** foto pequena já comprimida (data URL JPEG), opcional */
+  photo?: string;
+  createdAt: number;
+};
+
 export type BackupFile = {
   app: "kingdom-of-peace";
   version: 1;
@@ -93,4 +108,5 @@ export type BackupFile = {
   routines: Routine[];
   sessions: Session[];
   water?: WaterDay[];
+  meals?: FreeMeal[];
 };

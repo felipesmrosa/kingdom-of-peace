@@ -8,14 +8,14 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { getDb } from "./firebase";
-import { sanitizeRoutine, sanitizeSession, sanitizeWater, useStore } from "./store";
+import { sanitizeMeal, sanitizeRoutine, sanitizeSession, sanitizeWater, useStore } from "./store";
 import { useAuth } from "./auth";
-import type { Routine, Session, WaterDay } from "./types";
+import type { FreeMeal, Routine, Session, WaterDay } from "./types";
 
-type Kind = "routines" | "sessions" | "water";
-type Item = Routine | Session | WaterDay;
+type Kind = "routines" | "sessions" | "water" | "meals";
+type Item = Routine | Session | WaterDay | FreeMeal;
 
-const KINDS: Kind[] = ["routines", "sessions", "water"];
+const KINDS: Kind[] = ["routines", "sessions", "water", "meals"];
 const UID_KEY = "kop-uid";
 
 function sortKeys(v: unknown): unknown {
@@ -39,7 +39,13 @@ const payload = (kind: Kind, item: Item, index: number) =>
 
 function fromRemote(kind: Kind, data: DocumentData): { item: Item | null; order: number } {
   const item =
-    kind === "routines" ? sanitizeRoutine(data) : kind === "sessions" ? sanitizeSession(data) : sanitizeWater(data);
+    kind === "routines"
+      ? sanitizeRoutine(data)
+      : kind === "sessions"
+        ? sanitizeSession(data)
+        : kind === "water"
+          ? sanitizeWater(data)
+          : sanitizeMeal(data);
   const order = typeof data.order === "number" ? data.order : 0;
   return { item, order };
 }
@@ -56,12 +62,13 @@ export function startSync(uid: string): () => void {
   // Se outra conta usou este aparelho antes, não mistura os dados.
   try {
     const last = localStorage.getItem(UID_KEY);
-    if (last && last !== uid) useStore.setState({ routines: [], sessions: [] });
+    if (last && last !== uid) useStore.setState({ routines: [], sessions: [], water: [], meals: [] });
     localStorage.setItem(UID_KEY, uid);
   } catch {}
 
-  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map(), water: new Map() };
-  const ready: Record<Kind, boolean> = { routines: false, sessions: false, water: false };
+  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map(), water: new Map(), meals: new Map() };
+  const ready: Record<Kind, boolean> = { routines: false, sessions: false, water: false, meals: false };
+  const allReady = () => KINDS.every((k) => ready[k]);
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const unsubs: Array<() => void> = [];
@@ -73,7 +80,7 @@ export function startSync(uid: string): () => void {
   };
 
   const push = () => {
-    if (stopped || !ready.routines || !ready.sessions || !ready.water) return;
+    if (stopped || !allReady()) return;
     const state = useStore.getState();
     for (const kind of KINDS) {
       const items = state[kind] as Item[];
@@ -147,7 +154,7 @@ export function startSync(uid: string): () => void {
           apply(kind, snap.docChanges());
           if (!ready[kind]) {
             ready[kind] = true;
-            if (ready.routines && ready.sessions && ready.water) {
+            if (allReady()) {
               push(); // sobe o que só existe neste aparelho
               useAuth.setState({ sync: "ok" });
             }

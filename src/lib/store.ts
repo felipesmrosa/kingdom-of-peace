@@ -6,6 +6,7 @@ import type {
   BackupFile,
   CardioLog,
   ExerciseLog,
+  FreeMeal,
   Routine,
   Session,
   SessionStatus,
@@ -91,7 +92,10 @@ type State = {
   routines: Routine[];
   sessions: Session[];
   water: WaterDay[];
+  meals: FreeMeal[];
 
+  addMeal: (m: Omit<FreeMeal, "id" | "createdAt">) => void;
+  deleteMeal: (id: string) => void;
   addWater: (date: string, deltaMl: number) => void;
   setWaterGoal: (goalMl: number, date?: string) => void;
 
@@ -117,6 +121,11 @@ export const useStore = create<State>()(
       routines: [],
       sessions: [],
       water: [],
+      meals: [],
+
+      addMeal: (m) =>
+        set((s) => ({ meals: [...s.meals, { ...m, id: uid(), createdAt: Date.now() }] })),
+      deleteMeal: (id) => set((s) => ({ meals: s.meals.filter((x) => x.id !== id) })),
 
       addRoutine: (init) => {
         const id = uid();
@@ -235,16 +244,19 @@ export const useStore = create<State>()(
         const water = Array.isArray(o.water)
           ? o.water.map(sanitizeWater).filter((x): x is WaterDay => x !== null)
           : [];
-        set({ routines, sessions, water });
+        const meals = Array.isArray(o.meals)
+          ? o.meals.map(sanitizeMeal).filter((x): x is FreeMeal => x !== null)
+          : [];
+        set({ routines, sessions, water, meals });
         return true;
       },
 
-      resetAll: () => set({ routines: [], sessions: [], water: [] }),
+      resetAll: () => set({ routines: [], sessions: [], water: [], meals: [] }),
     }),
     {
       name: "kop-v1",
       version: 1,
-      partialize: (s) => ({ routines: s.routines, sessions: s.sessions, water: s.water }),
+      partialize: (s) => ({ routines: s.routines, sessions: s.sessions, water: s.water, meals: s.meals }),
     }
   )
 );
@@ -326,5 +338,21 @@ export function sanitizeWater(x: unknown): WaterDay | null {
     date: x.date,
     ml: Math.max(0, Math.round(num(x.ml))),
     goal: Math.min(10000, Math.max(250, Math.round(num(x.goal, DEFAULT_WATER_GOAL)))),
+  };
+}
+
+export function sanitizeMeal(x: unknown): FreeMeal | null {
+  if (!isObj(x) || typeof x.id !== "string") return null;
+  if (typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
+  const kcal = typeof x.kcal === "number" && Number.isFinite(x.kcal) && x.kcal >= 0 ? Math.round(x.kcal) : null;
+  const photo = typeof x.photo === "string" && x.photo.startsWith("data:image/") ? x.photo : undefined;
+  return {
+    id: x.id,
+    date: x.date,
+    what: str(x.what, "Refeição livre"),
+    qty: str(x.qty),
+    kcal,
+    ...(photo ? { photo } : {}),
+    createdAt: num(x.createdAt),
   };
 }
