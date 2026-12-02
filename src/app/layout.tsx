@@ -22,9 +22,15 @@ export const viewport: Viewport = {
   ],
 };
 
+// Aplica o tema escolhido antes da primeira pintura (evita piscar claro/escuro).
+const THEME_SCRIPT = `try{var t=localStorage.getItem("kop-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <AppShell>{children}</AppShell>
       </body>

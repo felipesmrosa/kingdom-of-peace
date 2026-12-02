@@ -14,7 +14,7 @@ Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar c
 - **Grupo**: painel pra treinar com amigos, em abas. Placar (pódio e classificação por treinos, tempo, volume e sequência), Evolução de cada pessoa, Recordes por exercício e Comparar (todo mundo no mesmo gráfico). Entra-se com um código de convite, e cada pessoa compartilha só números, nunca séries, observações ou nomes de treino.
 - **Água**: cartão na tela Hoje pra anotar (+200, +300, +500 ml), meta diária ajustável (o histórico guarda a meta de cada dia), gráfico da semana e lembretes por notificação enquanto o app está aberto ou em segundo plano.
 - **Registro**: qualquer treino pode ser reaberto depois pra editar tempo, séries, cargas e observações.
-- **Ajustes**: login com Google e sincronização, backup em arquivo `.json` (baixar e importar) e instruções de instalação.
+- **Ajustes**: login com Google e sincronização, tema (Automático, Claro ou Escuro), backup em arquivo `.json` (baixar e importar) e instruções de instalação.
 
 ## Rodando
 

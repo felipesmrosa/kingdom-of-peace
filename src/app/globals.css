@@ -39,8 +39,9 @@
   --sky: #0b9aaa;
 }
 
+/* Tema: automático (segue o celular) ou escolhido em Ajustes (data-theme no html). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1626;
     --surface: #18223a;
     --surface-2: #222e4a;
@@ -59,12 +60,37 @@
     --sky: #4fd1e0;
   }
 }
+:root[data-theme="dark"] {
+    --bg: #0f1626;
+    --surface: #18223a;
+    --surface-2: #222e4a;
+    --ink: #eef1f6;
+    --muted: #97a3ba;
+    --line: #2a3654;
+    --royal: #6f8bff;
+    --on-royal: #0f1626;
+    --moss: #5fb07f;
+    --on-moss: #0f1626;
+    --saffron: #f5b94f;
+    --on-saffron: #14213d;
+    --rose: #e3707f;
+    --on-rose: #0f1626;
+    --plum: #b69cff;
+    --sky: #4fd1e0;
+}
 
 html {
   color-scheme: light dark;
   /* Quando o navegador rola um campo ou botão pra ficar visível, deixa espaço pra barra de menu
      e pra barra de descanso fixas embaixo, em vez de esconder o elemento atrás delas. */
   scroll-padding-bottom: 9rem;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

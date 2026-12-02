@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { signInWithGoogle, signOutUser, useAuth } from "@/lib/auth";
 import { testPush, type TestStep } from "@/lib/push";
+import { useTheme, type ThemeChoice } from "@/lib/theme";
 import { todayKey } from "@/lib/dates";
 import type { BackupFile } from "@/lib/types";
 import { Button, PageHeader } from "@/components/ui";
@@ -16,6 +17,7 @@ export default function ConfigPage() {
   const resetAll = useStore((s) => s.resetAll);
   const fileRef = useRef<HTMLInputElement>(null);
   const auth = useAuth();
+  const [theme, setTheme] = useTheme();
   const [signing, setSigning] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testSteps, setTestSteps] = useState<TestStep[] | null>(null);
@@ -129,6 +131,32 @@ export default function ConfigPage() {
               )}
             </>
           )}
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
+          <h2 className="text-lg font-bold">Aparência</h2>
+          <p className="mt-1 text-sm text-muted">Automático segue o tema do celular. A escolha vale só neste aparelho.</p>
+          <div role="radiogroup" aria-label="Tema" className="mt-3 flex rounded-2xl bg-surface-2 p-1">
+            {(
+              [
+                ["auto", "Automático"],
+                ["light", "Claro"],
+                ["dark", "Escuro"],
+              ] as [ThemeChoice, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                role="radio"
+                aria-checked={theme === id}
+                onClick={() => setTheme(id)}
+                className={`min-h-11 flex-1 rounded-xl text-sm font-bold ${
+                  theme === id ? "bg-surface text-ink shadow-[0_1px_0_rgb(0_0_0/0.08)]" : "text-muted"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="rounded-3xl bg-surface p-5">
