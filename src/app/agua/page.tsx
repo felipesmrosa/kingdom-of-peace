@@ -14,7 +14,12 @@ import { Button, PageHeader, Stepper, Switch } from "@/components/ui";
 import { WaterRing } from "@/components/WaterRing";
 import { WATER_QUICK } from "@/components/WaterCard";
 
+// 10 segundos é só pra testar (o valor fica em minutos, por isso 10/60).
 const EVERY = [
+  { v: 10 / 60, label: "10 seg (teste)" },
+  { v: 10, label: "10 min" },
+  { v: 20, label: "20 min" },
+  { v: 30, label: "30 min" },
   { v: 60, label: "1h" },
   { v: 90, label: "1h30" },
   { v: 120, label: "2h" },
@@ -134,13 +139,13 @@ export default function AguaPage() {
             <div className="mt-4 flex flex-col gap-4">
               <div>
                 <p className="mb-2 text-sm font-medium text-muted">Avisar a cada</p>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {EVERY.map((e) => (
                     <button
                       key={e.v}
                       aria-pressed={prefs.everyMin === e.v}
                       onClick={() => prefs.setPrefs({ everyMin: e.v })}
-                      className={`min-h-10 flex-1 rounded-full text-sm font-semibold ${prefs.everyMin === e.v ? "bg-ink text-bg" : "bg-surface-2 text-muted"}`}
+                      className={`min-h-10 rounded-full px-1 text-sm font-semibold ${prefs.everyMin === e.v ? "bg-ink text-bg" : "bg-surface-2 text-muted"}`}
                     >
                       {e.label}
                     </button>

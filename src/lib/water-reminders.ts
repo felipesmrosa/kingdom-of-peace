@@ -106,7 +106,7 @@ export function useWaterReminders() {
       );
     };
     tick();
-    const id = setInterval(tick, 30_000);
+    const id = setInterval(tick, 5_000);
     return () => clearInterval(id);
   }, []);
 }
