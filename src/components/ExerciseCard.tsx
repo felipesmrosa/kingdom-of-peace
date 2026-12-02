@@ -152,8 +152,8 @@ export function ExerciseCard({
                     aria-label={labels.done}
                     onClick={() => {
                       patchSet(s.id, { done: !s.done });
-                      // Aquecimento não dispara o descanso entre séries.
-                      if (!s.done && !s.warmup) onSetDone?.();
+                      // Aquecimento também conta o descanso.
+                      if (!s.done) onSetDone?.();
                     }}
                     className={`grid size-11 place-items-center rounded-full ${
                       s.done ? "pop bg-moss text-on-moss" : "bg-surface-2 text-muted"
