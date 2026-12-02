@@ -1,6 +1,7 @@
 "use client";
 
 import { askNotificationOnce, notificationsSupported, notify } from "@/lib/water-reminders";
+import { cancelRestPush, scheduleRestPush } from "@/lib/push";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -88,13 +89,36 @@ export default function SessaoPage() {
     };
   }, []);
 
+  // Aviso pelo servidor: chega mesmo com o app em segundo plano. Reagenda se o tempo mudar.
+  const pushActive = useRef(false);
+  const restEnd = rest?.end ?? null;
+  useEffect(() => {
+    if (restEnd === null) {
+      pushActive.current = false;
+      cancelRestPush();
+      return;
+    }
+    const t = setTimeout(async () => {
+      const secs = (restEnd - Date.now()) / 1000;
+      if (secs < 2) return;
+      pushActive.current = await scheduleRestPush(secs);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [restEnd]);
+
+  // Treino acabou ou foi descartado: não deixa descanso pendurado.
+  const hasActive = !!active;
+  useEffect(() => {
+    if (!hasActive) setRest(null);
+  }, [hasActive]);
+
   // Fim do descanso: vibra uma vez e some sozinho. Com o app em segundo plano o navegador
   // não deixa vibrar direto, então vira uma notificação (que vibra) em vez disso.
   const restDone = rest !== null && now >= rest.end;
   useEffect(() => {
     if (!restDone) return;
     if (document.visibilityState === "hidden") {
-      if (notificationsSupported() && Notification.permission === "granted") {
+      if (!pushActive.current && notificationsSupported() && Notification.permission === "granted") {
         notify("Descanso acabou", "Hora da próxima série.", { tag: "descanso", url: "/sessao" });
       }
     } else {

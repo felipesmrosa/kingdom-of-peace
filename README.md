@@ -50,6 +50,10 @@ Precisa abrir por `https` (ou `localhost`). Depois de publicar, por exemplo na V
 
 O projeto usa o Firebase `kingdom-of-peace-e6c8a`. Os dados ficam em `users/{uid}/routines` e `users/{uid}/sessions`. Os grupos ficam em `groups/{código}`, com o resumo de cada pessoa em `groups/{código}/members/{uid}`. As regras de segurança estão em `firestore.rules` (cada pessoa acessa só o que é dela) e precisam ser publicadas no console do Firebase. A config pode ser trocada por variáveis `NEXT_PUBLIC_FIREBASE_*`.
 
+## Aviso de fim de descanso com o app fechado
+
+O fim do descanso chega como notificação com vibração mesmo com o app em segundo plano. Isso usa push de verdade (`src/app/api/rest-push` agenda e `src/app/api/send-push` envia) e o QStash (Upstash, plano grátis) pra marcar a hora. Variáveis de ambiente na Vercel: `VAPID_PRIVATE_KEY`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` e, opcional, `VAPID_SUBJECT` (um `mailto:`). Sem elas o app funciona igual, só sem o aviso em segundo plano.
+
 ## Sobre os dados
 
 Os dados ficam só no aparelho em que você usou o app. Trocar de celular ou limpar os dados do navegador apaga tudo, então use **Ajustes → Baixar backup** de vez em quando. Pra sincronizar entre aparelhos vai ser preciso um back-end, que é o próximo passo natural.

@@ -1,7 +1,7 @@
 // Service worker do Kingdom of Peace.
 // Os dados ficam no aparelho, então só precisamos manter o "casco" do app em cache
 // para ele abrir sem internet.
-const CACHE = "kop-shell-v3";
+const CACHE = "kop-shell-v4";
 const SHELL = ["/", "/calendario", "/treinos", "/evolucao", "/config"];
 
 self.addEventListener("install", (event) => {
@@ -79,6 +79,29 @@ self.addEventListener("notificationclick", (event) => {
         }
       }
       return self.clients.openWindow(url);
+    })
+  );
+});
+
+// Aviso vindo do servidor (ex.: fim do descanso), mesmo com o app fechado.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {}
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      // Com o app na tela ele mesmo vibra; não precisa de notificação.
+      if (list.some((c) => c.visibilityState === "visible")) return;
+      return self.registration.showNotification(data.title || "Kingdom of Peace", {
+        body: data.body || "",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        tag: data.tag || "kop",
+        renotify: true,
+        vibrate: [250, 120, 250],
+        data: { url: data.url || "/" },
+      });
     })
   );
 });
