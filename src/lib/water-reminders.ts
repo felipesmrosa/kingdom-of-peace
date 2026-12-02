@@ -46,13 +46,16 @@ export const markReminderNow = () => {
   } catch {}
 };
 
-export async function showWaterNotification(title: string, body: string) {
-  const options: NotificationOptions & { vibrate?: number[] } = {
+/** Notificação com vibração. Tocar nela abre o app em `url`. */
+export async function notify(title: string, body: string, opts: { tag?: string; url?: string } = {}) {
+  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean } = {
     body,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
-    tag: "agua",
-    vibrate: [200, 100, 200],
+    tag: opts.tag ?? "agua",
+    renotify: true,
+    vibrate: [250, 120, 250],
+    data: { url: opts.url ?? "/agua" },
   };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
@@ -61,6 +64,18 @@ export async function showWaterNotification(title: string, body: string) {
   try {
     new Notification(title, options);
   } catch {}
+}
+
+export const showWaterNotification = (title: string, body: string) => notify(title, body);
+
+/** Pede permissão de notificação uma vez só (precisa ser chamado num toque do usuário). */
+export function askNotificationOnce() {
+  if (!notificationsSupported() || Notification.permission !== "default") return;
+  try {
+    if (localStorage.getItem("kop-asked-notif")) return;
+    localStorage.setItem("kop-asked-notif", "1");
+  } catch {}
+  Notification.requestPermission().catch(() => {});
 }
 
 /**

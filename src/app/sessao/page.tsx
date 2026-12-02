@@ -1,5 +1,6 @@
 "use client";
 
+import { askNotificationOnce, notificationsSupported, notify } from "@/lib/water-reminders";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -61,11 +62,18 @@ export default function SessaoPage() {
     };
   }, []);
 
-  // Fim do descanso: vibra uma vez e some sozinho.
+  // Fim do descanso: vibra uma vez e some sozinho. Com o app em segundo plano o navegador
+  // não deixa vibrar direto, então vira uma notificação (que vibra) em vez disso.
   const restDone = rest !== null && now >= rest.end;
   useEffect(() => {
     if (!restDone) return;
-    navigator.vibrate?.(400);
+    if (document.visibilityState === "hidden") {
+      if (notificationsSupported() && Notification.permission === "granted") {
+        notify("Descanso acabou", "Hora da próxima série.", { tag: "descanso", url: "/sessao" });
+      }
+    } else {
+      navigator.vibrate?.(400);
+    }
     const t = setTimeout(() => setRest(null), 3500);
     return () => clearTimeout(t);
   }, [restDone]);
@@ -185,7 +193,10 @@ export default function SessaoPage() {
             previous={lastSets(sessions, ex.name, active.id)}
             onChange={changeExercise}
             onRemove={() => removeExercise(ex)}
-            onSetDone={() => setRest({ end: Date.now() + restLen * 1000 })}
+            onSetDone={() => {
+              askNotificationOnce();
+              setRest({ end: Date.now() + restLen * 1000 });
+            }}
           />
         ))}
 
