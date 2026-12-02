@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { signInWithGoogle, signOutUser, useAuth } from "@/lib/auth";
@@ -14,6 +15,7 @@ export default function ConfigPage() {
   const sessions = useStore((s) => s.sessions);
   const water = useStore((s) => s.water);
   const meals = useStore((s) => s.meals);
+  const measures = useStore((s) => s.measures);
   const importData = useStore((s) => s.importData);
   const resetAll = useStore((s) => s.resetAll);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -33,6 +35,7 @@ export default function ConfigPage() {
       sessions,
       water,
       meals,
+      measures,
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
@@ -134,6 +137,11 @@ export default function ConfigPage() {
             </>
           )}
         </section>
+
+        <Link href="/medidas" className="flex min-h-14 items-center justify-between rounded-3xl bg-surface p-5 text-lg font-bold">
+          Medidas do corpo
+          <span aria-hidden="true" className="text-muted">›</span>
+        </Link>
 
         <section className="rounded-3xl bg-surface p-5">
           <h2 className="text-lg font-bold">Aparência</h2>

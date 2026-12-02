@@ -8,14 +8,14 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { getDb } from "./firebase";
-import { sanitizeMeal, sanitizeRoutine, sanitizeSession, sanitizeWater, useStore } from "./store";
+import { sanitizeMeal, sanitizeMeasure, sanitizeRoutine, sanitizeSession, sanitizeWater, useStore } from "./store";
 import { useAuth } from "./auth";
-import type { FreeMeal, Routine, Session, WaterDay } from "./types";
+import type { BodyMeasure, FreeMeal, Routine, Session, WaterDay } from "./types";
 
-type Kind = "routines" | "sessions" | "water" | "meals";
-type Item = Routine | Session | WaterDay | FreeMeal;
+type Kind = "routines" | "sessions" | "water" | "meals" | "measures";
+type Item = Routine | Session | WaterDay | FreeMeal | BodyMeasure;
 
-const KINDS: Kind[] = ["routines", "sessions", "water", "meals"];
+const KINDS: Kind[] = ["routines", "sessions", "water", "meals", "measures"];
 const UID_KEY = "kop-uid";
 
 function sortKeys(v: unknown): unknown {
@@ -45,7 +45,9 @@ function fromRemote(kind: Kind, data: DocumentData): { item: Item | null; order:
         ? sanitizeSession(data)
         : kind === "water"
           ? sanitizeWater(data)
-          : sanitizeMeal(data);
+          : kind === "meals"
+            ? sanitizeMeal(data)
+            : sanitizeMeasure(data);
   const order = typeof data.order === "number" ? data.order : 0;
   return { item, order };
 }
@@ -62,12 +64,12 @@ export function startSync(uid: string): () => void {
   // Se outra conta usou este aparelho antes, não mistura os dados.
   try {
     const last = localStorage.getItem(UID_KEY);
-    if (last && last !== uid) useStore.setState({ routines: [], sessions: [], water: [], meals: [] });
+    if (last && last !== uid) useStore.setState({ routines: [], sessions: [], water: [], meals: [], measures: [] });
     localStorage.setItem(UID_KEY, uid);
   } catch {}
 
-  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map(), water: new Map(), meals: new Map() };
-  const ready: Record<Kind, boolean> = { routines: false, sessions: false, water: false, meals: false };
+  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map(), water: new Map(), meals: new Map(), measures: new Map() };
+  const ready: Record<Kind, boolean> = { routines: false, sessions: false, water: false, meals: false, measures: false };
   const allReady = () => KINDS.every((k) => ready[k]);
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;

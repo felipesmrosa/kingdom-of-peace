@@ -101,6 +101,17 @@ export type FreeMeal = {
   createdAt: number;
 };
 
+/** Medidas do corpo em cm. Cada chave é opcional: só entra o que foi medido. */
+export const MEASURE_KEYS = ["calfL", "calfR", "armL", "armR", "thighL", "thighR", "chest", "waist"] as const;
+export type MeasureKey = (typeof MEASURE_KEYS)[number];
+export type BodyMeasure = {
+  id: string;
+  /** AAAA-MM-DD */
+  date: string;
+  values: Partial<Record<MeasureKey, number>>;
+  createdAt: number;
+};
+
 export type BackupFile = {
   app: "kingdom-of-peace";
   version: 1;
@@ -109,4 +120,5 @@ export type BackupFile = {
   sessions: Session[];
   water?: WaterDay[];
   meals?: FreeMeal[];
+  measures?: BodyMeasure[];
 };

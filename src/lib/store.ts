@@ -2,11 +2,14 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { MEASURE_KEYS } from "./types";
 import type {
   BackupFile,
   CardioLog,
   ExerciseLog,
+  BodyMeasure,
   FreeMeal,
+  MeasureKey,
   Routine,
   Session,
   SessionStatus,
@@ -93,9 +96,12 @@ type State = {
   sessions: Session[];
   water: WaterDay[];
   meals: FreeMeal[];
+  measures: BodyMeasure[];
 
   addMeal: (m: Omit<FreeMeal, "id" | "createdAt">) => void;
   deleteMeal: (id: string) => void;
+  addMeasure: (m: Omit<BodyMeasure, "id" | "createdAt">) => void;
+  deleteMeasure: (id: string) => void;
   addWater: (date: string, deltaMl: number) => void;
   setWaterGoal: (goalMl: number, date?: string) => void;
 
@@ -122,9 +128,13 @@ export const useStore = create<State>()(
       sessions: [],
       water: [],
       meals: [],
+      measures: [],
 
       addMeal: (m) =>
         set((s) => ({ meals: [...s.meals, { ...m, id: uid(), createdAt: Date.now() }] })),
+      addMeasure: (m) =>
+        set((s) => ({ measures: [...s.measures, { ...m, id: uid(), createdAt: Date.now() }] })),
+      deleteMeasure: (id) => set((s) => ({ measures: s.measures.filter((x) => x.id !== id) })),
       deleteMeal: (id) => set((s) => ({ meals: s.meals.filter((x) => x.id !== id) })),
 
       addRoutine: (init) => {
@@ -247,16 +257,19 @@ export const useStore = create<State>()(
         const meals = Array.isArray(o.meals)
           ? o.meals.map(sanitizeMeal).filter((x): x is FreeMeal => x !== null)
           : [];
-        set({ routines, sessions, water, meals });
+        const measures = Array.isArray(o.measures)
+          ? o.measures.map(sanitizeMeasure).filter((x): x is BodyMeasure => x !== null)
+          : [];
+        set({ routines, sessions, water, meals, measures });
         return true;
       },
 
-      resetAll: () => set({ routines: [], sessions: [], water: [], meals: [] }),
+      resetAll: () => set({ routines: [], sessions: [], water: [], meals: [], measures: [] }),
     }),
     {
       name: "kop-v1",
       version: 1,
-      partialize: (s) => ({ routines: s.routines, sessions: s.sessions, water: s.water, meals: s.meals }),
+      partialize: (s) => ({ routines: s.routines, sessions: s.sessions, water: s.water, meals: s.meals, measures: s.measures }),
     }
   )
 );
@@ -355,4 +368,16 @@ export function sanitizeMeal(x: unknown): FreeMeal | null {
     ...(photo ? { photo } : {}),
     createdAt: num(x.createdAt),
   };
+}
+
+export function sanitizeMeasure(x: unknown): BodyMeasure | null {
+  if (!isObj(x) || typeof x.id !== "string") return null;
+  if (typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
+  const raw = isObj(x.values) ? x.values : {};
+  const values: Partial<Record<MeasureKey, number>> = {};
+  for (const k of MEASURE_KEYS) {
+    const v = raw[k];
+    if (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 400) values[k] = Math.round(v * 10) / 10;
+  }
+  return { id: x.id, date: x.date, values, createdAt: num(x.createdAt) };
 }
