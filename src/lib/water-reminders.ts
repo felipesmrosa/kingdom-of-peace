@@ -107,6 +107,14 @@ export function useWaterReminders() {
     };
     tick();
     const id = setInterval(tick, 5_000);
-    return () => clearInterval(id);
+    // Outra janela/aba do app mudou os ajustes: relê, pra não continuar avisando com a regra antiga.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "kop-water-prefs") void useReminderPrefs.persist.rehydrate();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 }
