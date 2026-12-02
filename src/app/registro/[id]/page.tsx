@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { copyText, workoutText } from "@/lib/share";
 import { useParams, useRouter } from "next/navigation";
 import { lastSets, useStore } from "@/lib/store";
 import { uid } from "@/lib/id";
@@ -21,6 +22,7 @@ export default function RegistroPage() {
   const updateSession = useStore((s) => s.updateSession);
   const deleteSession = useStore((s) => s.deleteSession);
   const [addOpen, setAddOpen] = useState(false);
+  const [copied, setCopied] = useState<"ok" | "erro" | null>(null);
 
   if (!session) {
     return (
@@ -88,12 +90,21 @@ export default function RegistroPage() {
   }
 
   const volume = sessionVolume(session);
+  const copy = async () => {
+    const ok = await copyText(workoutText(session));
+    setCopied(ok ? "ok" : "erro");
+    setTimeout(() => setCopied(null), 2500);
+  };
 
   return (
     <>
       <PageHeader title={session.routineName} subtitle={longDate(session.date)} back="/calendario" />
 
       <div className="flex flex-col gap-4 px-5">
+        <Button variant="primary" onClick={copy}>
+          {copied === "ok" ? "Copiado! Cola no WhatsApp" : copied === "erro" ? "Não deu pra copiar" : "Copiar treino"}
+        </Button>
+
         <section className="rounded-3xl bg-surface p-5">
           <dl className="mb-5 grid grid-cols-3 divide-x divide-line text-center">
             <div>
