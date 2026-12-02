@@ -99,10 +99,8 @@ export default function SessaoPage() {
       return;
     }
     const t = setTimeout(async () => {
-      const secs = (restEnd - Date.now()) / 1000;
-      if (secs < 2) return;
-      pushActive.current = await scheduleRestPush(secs);
-    }, 600);
+      pushActive.current = await scheduleRestPush(restEnd);
+    }, 400);
     return () => clearTimeout(t);
   }, [restEnd]);
 
@@ -122,7 +120,7 @@ export default function SessaoPage() {
         notify("Descanso acabou", "Hora da próxima série.", { tag: "descanso", url: "/sessao" });
       }
     } else {
-      navigator.vibrate?.(400);
+      navigator.vibrate?.([700, 200, 700, 200, 1200]);
     }
     const t = setTimeout(() => setRest(null), 3500);
     return () => clearTimeout(t);

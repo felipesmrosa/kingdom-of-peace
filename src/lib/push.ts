@@ -1,6 +1,7 @@
 "use client";
 
 import { VAPID_PUBLIC_KEY } from "./push-config";
+import { createSerialScheduler } from "./serial";
 
 const toKey = (b64: string) => {
   const pad = "=".repeat((4 - (b64.length % 4)) % 4);
@@ -39,8 +40,9 @@ const saveId = (id: string | null) => {
   } catch {}
 };
 
-/** Agenda o aviso de fim de descanso no servidor. Devolve true se agendou. */
-export async function scheduleRestPush(seconds: number): Promise<boolean> {
+async function schedule(end: number): Promise<boolean> {
+  const seconds = (end - Date.now()) / 1000;
+  if (seconds < 2) return false;
   const subscription = await getPushSubscription();
   if (!subscription) return false;
   try {
@@ -61,9 +63,36 @@ export async function scheduleRestPush(seconds: number): Promise<boolean> {
   }
 }
 
-export async function cancelRestPush() {
+async function cancel() {
   const id = readId();
   if (!id) return;
   saveId(null);
-  fetch(`/api/rest-push?id=${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true }).catch(() => {});
+  try {
+    await fetch(`/api/rest-push?id=${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true });
+  } catch {}
+}
+
+let lastOk = false;
+const queue = createSerialScheduler<number>(
+  async (end) => {
+    lastOk = await schedule(end);
+  },
+  async () => {
+    lastOk = false;
+    await cancel();
+  }
+);
+
+/**
+ * Agenda (ou reagenda) o aviso de fim de descanso pro horário `end` (ms). Uma chamada por vez:
+ * mudar o tempo com ±15s várias vezes cancela o aviso antigo antes de marcar o novo.
+ * Devolve true se o aviso ficou agendado no servidor.
+ */
+export async function scheduleRestPush(end: number): Promise<boolean> {
+  await queue.schedule(end);
+  return lastOk;
+}
+
+export function cancelRestPush() {
+  return queue.cancel();
 }

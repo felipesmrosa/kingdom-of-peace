@@ -54,7 +54,7 @@ export async function notify(title: string, body: string, opts: { tag?: string; 
     badge: "/icons/icon-192.png",
     tag: opts.tag ?? "agua",
     renotify: true,
-    vibrate: [500, 150, 500, 150, 900],
+    vibrate: [800, 200, 800, 200, 800, 200, 1400],
     silent: false,
     data: { url: opts.url ?? "/agua" },
   };
