@@ -29,8 +29,34 @@ export default function SessaoPage() {
   const now = useNow(1000);
   const leaving = useRef(false);
 
-  const [rest, setRest] = useState<{ end: number } | null>(null);
-  const [restLen, setRestLen] = useState(90);
+  // O descanso fica salvo no aparelho: atualizar a tela ou sair e voltar não zera a contagem.
+  const [rest, setRest] = useState<{ end: number } | null>(() => {
+    try {
+      const end = Number(localStorage.getItem("kop-rest-end"));
+      return end > Date.now() ? { end } : null;
+    } catch {
+      return null;
+    }
+  });
+  const [restLen, setRestLen] = useState(() => {
+    try {
+      const n = Number(localStorage.getItem("kop-rest-len"));
+      return [60, 90, 120, 180].includes(n) ? n : 90;
+    } catch {
+      return 90;
+    }
+  });
+  useEffect(() => {
+    try {
+      if (rest) localStorage.setItem("kop-rest-end", String(rest.end));
+      else localStorage.removeItem("kop-rest-end");
+    } catch {}
+  }, [rest]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("kop-rest-len", String(restLen));
+    } catch {}
+  }, [restLen]);
   const [addOpen, setAddOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
   const [minutes, setMinutes] = useState(60);
