@@ -32,6 +32,8 @@ export type CardioLog = {
   /** minutos que você realmente fez */
   doneMin: number;
   done: boolean;
+  /** marcou "não vou fazer hoje": o cardio não conta e o treino fecha sem aviso */
+  skipped?: boolean;
   /** quando o temporizador foi iniciado; `null` se não está rodando */
   startedAt?: number | null;
 };

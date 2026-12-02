@@ -31,6 +31,7 @@ export function CardioCard({
 }) {
   const live = now !== undefined;
   const running = cardioRunning(cardio);
+  const skipped = !!cardio.skipped && !cardio.done && !running;
 
   const elapsedSec = running && now !== undefined ? Math.max(0, (now - cardio.startedAt!) / 1000) : 0;
   const totalSec = cardio.targetMin * 60;
@@ -44,12 +45,15 @@ export function CardioCard({
   }, [reached]);
 
   return (
-    <section className={`rounded-3xl p-4 ${cardio.done ? "bg-moss/15" : "bg-surface"}`}>
+    <section className={`rounded-3xl p-4 ${cardio.done ? "bg-moss/15" : "bg-surface"} ${skipped ? "opacity-80" : ""}`}>
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-bold leading-snug">Cardio</h3>
           <p className="text-sm text-muted">Meta: {formatDuration(cardio.targetMin)}</p>
         </div>
+        {skipped && (
+          <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-bold text-muted">Pulado hoje</span>
+        )}
         {cardio.done && (
           <span className="pop inline-flex items-center gap-1 rounded-full bg-moss px-3 py-1 text-sm font-bold text-on-moss">
             <IconCheck width={16} height={16} />
@@ -111,7 +115,21 @@ export function CardioCard({
         </div>
       )}
 
-      {!running && !cardio.done && (
+      {skipped && (
+        <div className="mt-4">
+          <p className="text-sm text-muted">Você marcou que não vai fazer o cardio hoje. Ele não conta no treino.</p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-1 w-full"
+            onClick={() => onChange({ ...cardio, skipped: false })}
+          >
+            Desfazer, vou fazer o cardio
+          </Button>
+        </div>
+      )}
+
+      {!running && !cardio.done && !skipped && (
         <div className="mt-4 flex flex-col gap-2">
           {live && (
             <Button
@@ -122,9 +140,15 @@ export function CardioCard({
             </Button>
           )}
           <Button
-            onClick={() => onChange({ ...cardio, done: true, doneMin: cardio.targetMin, startedAt: null })}
+            onClick={() => onChange({ ...cardio, done: true, skipped: false, doneMin: cardio.targetMin, startedAt: null })}
           >
             {live ? "Já fiz, marcar como feito" : "Marcar como feito"}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => onChange({ ...cardio, skipped: true, done: false, doneMin: 0, startedAt: null })}
+          >
+            Não vou fazer hoje
           </Button>
         </div>
       )}

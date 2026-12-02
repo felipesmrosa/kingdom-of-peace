@@ -295,6 +295,7 @@ export function sanitizeSession(x: unknown): Session | null {
           targetMin: Math.max(1, Math.round(num(x.cardio.targetMin, 30))),
           doneMin: Math.max(0, Math.round(num(x.cardio.doneMin))),
           done: x.cardio.done === true,
+          ...(x.cardio.skipped === true && x.cardio.done !== true ? { skipped: true } : {}),
           startedAt: typeof x.cardio.startedAt === "number" ? x.cardio.startedAt : null,
         }
       : null,

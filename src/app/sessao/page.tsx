@@ -269,7 +269,7 @@ export default function SessaoPage() {
             Você não marcou nenhuma série. Dá pra salvar mesmo assim, só conta como treino feito.
           </p>
         )}
-        {active.cardio && !active.cardio.done && (
+        {active.cardio && !active.cardio.done && !active.cardio.skipped && (
           <p className="mb-4 rounded-2xl bg-saffron/25 p-3 text-sm">
             {cardioRunning(active.cardio)
               ? "O cardio ainda está rodando. Ele será salvo com o tempo que já passou."
