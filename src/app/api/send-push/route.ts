@@ -16,7 +16,10 @@ export async function POST(req: Request) {
   const ok = await new Receiver({ currentSigningKey: current, nextSigningKey: next })
     .verify({ signature, body: raw })
     .catch(() => false);
-  if (!ok) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!ok) {
+    console.error("send-push: assinatura do QStash inválida (confira as chaves de assinatura na Vercel)");
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
 
   let msg: { subscription: webpush.PushSubscription; title: string; body: string; tag?: string; url?: string };
   try {
@@ -35,7 +38,11 @@ export async function POST(req: Request) {
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
     // 404/410: o aparelho cancelou o aviso. Nada a fazer.
-    if (status !== 404 && status !== 410) return Response.json({ error: "push-failed" }, { status: 502 });
+    if (status !== 404 && status !== 410) {
+      const detail = String((e as { body?: string }).body ?? (e as Error)?.message ?? e).slice(0, 200);
+      console.error("send-push: o serviço de push recusou", status, detail);
+      return Response.json({ error: "push-failed", status, detail }, { status: 502 });
+    }
   }
   return Response.json({ ok: true });
 }

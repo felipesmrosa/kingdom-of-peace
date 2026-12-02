@@ -1,7 +1,7 @@
 // Service worker do Kingdom of Peace.
 // Os dados ficam no aparelho, então só precisamos manter o "casco" do app em cache
 // para ele abrir sem internet.
-const CACHE = "kop-shell-v6";
+const CACHE = "kop-shell-v7";
 const SHELL = ["/", "/calendario", "/treinos", "/evolucao", "/config"];
 
 self.addEventListener("install", (event) => {
@@ -92,7 +92,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       // Com o app na tela ele mesmo vibra; não precisa de notificação.
-      if (list.some((c) => c.visibilityState === "visible")) return;
+      if (list.some((c) => c.visibilityState === "visible" && c.focused)) return;
       return self.registration.showNotification(data.title || "Kingdom of Peace", {
         body: data.body || "",
         icon: "/icons/icon-192.png",

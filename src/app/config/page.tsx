@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { signInWithGoogle, signOutUser, useAuth } from "@/lib/auth";
+import { testPush, type TestStep } from "@/lib/push";
 import { todayKey } from "@/lib/dates";
 import type { BackupFile } from "@/lib/types";
 import { Button, PageHeader } from "@/components/ui";
@@ -16,6 +17,8 @@ export default function ConfigPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const auth = useAuth();
   const [signing, setSigning] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testSteps, setTestSteps] = useState<TestStep[] | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const exportBackup = () => {
@@ -125,6 +128,39 @@ export default function ConfigPage() {
                 </p>
               )}
             </>
+          )}
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
+          <h2 className="text-lg font-bold">Avisos no celular</h2>
+          <p className="mt-1 text-sm text-muted">
+            Testa o aviso que chega com o app em segundo plano (fim do descanso). Toque no botão e, em seguida,
+            saia do app ou bloqueie a tela. Em 15 segundos deve chegar uma notificação com vibração.
+          </p>
+          <div className="mt-4">
+            <Button
+              disabled={testing}
+              onClick={async () => {
+                setTesting(true);
+                setTestSteps(await testPush(15));
+                setTesting(false);
+              }}
+            >
+              {testing ? "Testando..." : "Testar aviso em 15 segundos"}
+            </Button>
+          </div>
+          {testSteps && (
+            <ul className="mt-3 flex flex-col gap-2" role="status">
+              {testSteps.map((st, i) => (
+                <li
+                  key={i}
+                  className={`rounded-2xl p-3 text-sm font-semibold ${st.ok ? "bg-moss/15" : "bg-rose/15 text-rose"}`}
+                >
+                  {st.ok ? "Ok. " : "Falhou. "}
+                  {st.text}
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

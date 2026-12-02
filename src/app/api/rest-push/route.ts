@@ -20,7 +20,10 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 /** Agenda um aviso pro fim do descanso. Devolve o id pra poder cancelar. */
 export async function POST(req: Request) {
   const token = process.env.QSTASH_TOKEN;
-  if (!token || !process.env.VAPID_PRIVATE_KEY) return json({ error: "not-configured" }, 501);
+  const missing = ["QSTASH_TOKEN", "VAPID_PRIVATE_KEY", "QSTASH_CURRENT_SIGNING_KEY", "QSTASH_NEXT_SIGNING_KEY"].filter(
+    (k) => !process.env[k]
+  );
+  if (!token || missing.length) return json({ error: "not-configured", missing }, 501);
 
   let body: { subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }; seconds?: unknown; previousId?: unknown };
   try {
@@ -61,8 +64,9 @@ export async function POST(req: Request) {
       retries: 0,
     });
     return json({ id: "messageId" in res ? res.messageId : null });
-  } catch {
-    return json({ error: "schedule-failed" }, 502);
+  } catch (e) {
+    console.error("rest-push: QStash recusou o agendamento", e);
+    return json({ error: "schedule-failed", detail: String((e as Error)?.message ?? e).slice(0, 200) }, 502);
   }
 }
 
