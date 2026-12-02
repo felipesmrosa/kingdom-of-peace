@@ -6,7 +6,7 @@ export function workoutText(s: Session): string {
   const lines: string[] = [`*${s.routineName} - ${d}/${m}*`, ""];
   for (const ex of s.exercises) {
     if (ex.skipped) {
-      lines.push(`${ex.name} - pulou`);
+      lines.push(`*${ex.name}* - _pulou_`);
       continue;
     }
     const work = ex.sets.filter((x) => x.done && !x.warmup);
@@ -16,8 +16,8 @@ export function workoutText(s: Session): string {
     lines.push(`*${ex.name}* - _${best.weight > 0 ? `${best.reps} reps de ${kg} kg` : `${best.reps} reps`}_`);
   }
   if (s.cardio) {
-    if (s.cardio.skipped && !s.cardio.done) lines.push("Cardio - pulou");
-    else if (s.cardio.doneMin > 0) lines.push(`Cardio - ${s.cardio.doneMin} min`);
+    if (s.cardio.skipped && !s.cardio.done) lines.push("*Cardio* - _pulou_");
+    else if (s.cardio.doneMin > 0) lines.push(`*Cardio* - _${s.cardio.doneMin} min_`);
   }
   return lines.join("\n");
 }
