@@ -8,14 +8,14 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { getDb } from "./firebase";
-import { sanitizeRoutine, sanitizeSession, useStore } from "./store";
+import { sanitizeRoutine, sanitizeSession, sanitizeWater, useStore } from "./store";
 import { useAuth } from "./auth";
-import type { Routine, Session } from "./types";
+import type { Routine, Session, WaterDay } from "./types";
 
-type Kind = "routines" | "sessions";
-type Item = Routine | Session;
+type Kind = "routines" | "sessions" | "water";
+type Item = Routine | Session | WaterDay;
 
-const KINDS: Kind[] = ["routines", "sessions"];
+const KINDS: Kind[] = ["routines", "sessions", "water"];
 const UID_KEY = "kop-uid";
 
 function sortKeys(v: unknown): unknown {
@@ -38,7 +38,8 @@ const payload = (kind: Kind, item: Item, index: number) =>
   kind === "routines" ? { ...item, order: index } : item;
 
 function fromRemote(kind: Kind, data: DocumentData): { item: Item | null; order: number } {
-  const item = kind === "routines" ? sanitizeRoutine(data) : sanitizeSession(data);
+  const item =
+    kind === "routines" ? sanitizeRoutine(data) : kind === "sessions" ? sanitizeSession(data) : sanitizeWater(data);
   const order = typeof data.order === "number" ? data.order : 0;
   return { item, order };
 }
@@ -59,8 +60,8 @@ export function startSync(uid: string): () => void {
     localStorage.setItem(UID_KEY, uid);
   } catch {}
 
-  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map() };
-  const ready: Record<Kind, boolean> = { routines: false, sessions: false };
+  const synced: Record<Kind, Map<string, string>> = { routines: new Map(), sessions: new Map(), water: new Map() };
+  const ready: Record<Kind, boolean> = { routines: false, sessions: false, water: false };
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const unsubs: Array<() => void> = [];
@@ -72,7 +73,7 @@ export function startSync(uid: string): () => void {
   };
 
   const push = () => {
-    if (stopped || !ready.routines || !ready.sessions) return;
+    if (stopped || !ready.routines || !ready.sessions || !ready.water) return;
     const state = useStore.getState();
     for (const kind of KINDS) {
       const items = state[kind] as Item[];
@@ -146,7 +147,7 @@ export function startSync(uid: string): () => void {
           apply(kind, snap.docChanges());
           if (!ready[kind]) {
             ready[kind] = true;
-            if (ready.routines && ready.sessions) {
+            if (ready.routines && ready.sessions && ready.water) {
               push(); // sobe o que só existe neste aparelho
               useAuth.setState({ sync: "ok" });
             }

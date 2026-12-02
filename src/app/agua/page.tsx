@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { addDays, shortDate, startOfWeekKey, todayKey, WEEKDAY_SHORT, weekdayOf } from "@/lib/dates";
+import { useStore, waterGoalFor, waterMlOn } from "@/lib/store";
+import {
+  markReminderNow,
+  notificationsSupported,
+  showWaterNotification,
+  useReminderPrefs,
+} from "@/lib/water-reminders";
+import { BarChart } from "@/components/charts";
+import { Button, PageHeader, Stepper, Switch } from "@/components/ui";
+import { WaterRing } from "@/components/WaterRing";
+import { WATER_QUICK } from "@/components/WaterCard";
+
+const EVERY = [
+  { v: 60, label: "1h" },
+  { v: 90, label: "1h30" },
+  { v: 120, label: "2h" },
+  { v: 180, label: "3h" },
+];
+
+export default function AguaPage() {
+  const water = useStore((s) => s.water);
+  const addWater = useStore((s) => s.addWater);
+  const setWaterGoal = useStore((s) => s.setWaterGoal);
+  const prefs = useReminderPrefs();
+  const today = todayKey();
+  const ml = waterMlOn(water, today);
+  const goal = waterGoalFor(water, today);
+  const [custom, setCustom] = useState(250);
+  const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPerm(notificationsSupported() ? Notification.permission : "unsupported");
+  }, []);
+
+  const days = Array.from({ length: 7 }, (_, i) => addDays(startOfWeekKey(today), i));
+  const hit = days.filter((d) => d <= today && waterMlOn(water, d) >= waterGoalFor(water, d) && waterMlOn(water, d) > 0).length;
+  const bars = days.map((d) => ({
+    label: WEEKDAY_SHORT[weekdayOf(d)],
+    value: Math.round((waterMlOn(water, d) / 1000) * 10) / 10,
+    highlight: d === today,
+  }));
+
+  const toggleReminders = async (on: boolean) => {
+    setNote(null);
+    if (!on) return prefs.setPrefs({ enabled: false });
+    if (!notificationsSupported()) {
+      setNote("Esse navegador não permite notificações. No iPhone, instale o app na tela inicial primeiro.");
+      return;
+    }
+    let p = Notification.permission;
+    if (p === "default") p = await Notification.requestPermission();
+    setPerm(p);
+    if (p !== "granted") {
+      setNote("As notificações estão bloqueadas. Libere nas configurações do navegador ou do celular pra esse app.");
+      return;
+    }
+    markReminderNow();
+    prefs.setPrefs({ enabled: true });
+  };
+
+  return (
+    <>
+      <PageHeader title="Água" subtitle="Meta de hoje" back="/" />
+      <div className="flex flex-col gap-5 px-5">
+        <section className="rounded-3xl bg-surface p-5">
+          <div className="flex items-center gap-5">
+            <WaterRing ml={ml} goal={goal} />
+            <div className="min-w-0 flex-1">
+              <p className="num text-3xl font-extrabold">{ml} ml</p>
+              <p className="text-sm text-muted">{ml >= goal ? "Meta batida" : `Faltam ${goal - ml} ml`}</p>
+              <p className="mt-2 text-sm text-muted">
+                <span className="num font-bold text-ink">{hit}</span> de 7 dias com a meta nessa semana
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-3 gap-2">
+            {WATER_QUICK.map((v) => (
+              <button
+                key={v}
+                onClick={() => addWater(today, v)}
+                aria-label={`Beber ${v} ml`}
+                className="min-h-12 rounded-2xl bg-sky/15 text-base font-bold active:scale-[0.97]"
+              >
+                +{v}
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex-1">
+              <Stepper label="Outra quantidade (ml)" value={custom} onChange={setCustom} step={50} min={50} max={2000} tone="bg" />
+            </div>
+            <Button size="sm" onClick={() => addWater(today, custom)}>
+              Adicionar
+            </Button>
+          </div>
+          <button
+            onClick={() => addWater(today, -WATER_QUICK[0])}
+            disabled={ml === 0}
+            className="mt-3 min-h-10 w-full rounded-2xl text-sm font-semibold text-muted disabled:opacity-40"
+          >
+            Desfazer {WATER_QUICK[0]} ml
+          </button>
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
+          <h2 className="text-lg font-bold">Sua meta diária</h2>
+          <p className="mt-1 text-sm text-muted">Vale de hoje em diante. O histórico mantém a meta de cada dia.</p>
+          <div className="mt-3">
+            <Stepper label="Meta de água (ml)" value={goal} onChange={(v) => setWaterGoal(v)} step={250} min={250} max={10000} tone="bg" />
+          </div>
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
+          <h2 className="text-lg font-bold">Essa semana</h2>
+          <p className="mb-2 text-sm text-muted">Litros por dia</p>
+          <BarChart title="Água por dia" bars={bars} />
+        </section>
+
+        <section className="rounded-3xl bg-surface p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold">Lembretes</h2>
+              <p className="mt-1 text-sm text-muted">Um aviso no celular pra lembrar de beber água, até bater a meta do dia.</p>
+            </div>
+            <Switch checked={prefs.enabled && perm === "granted"} onChange={toggleReminders} label="Lembretes de água" />
+          </div>
+
+          {prefs.enabled && perm === "granted" && (
+            <div className="mt-4 flex flex-col gap-4">
+              <div>
+                <p className="mb-2 text-sm font-medium text-muted">Avisar a cada</p>
+                <div className="flex gap-2">
+                  {EVERY.map((e) => (
+                    <button
+                      key={e.v}
+                      aria-pressed={prefs.everyMin === e.v}
+                      onClick={() => prefs.setPrefs({ everyMin: e.v })}
+                      className={`min-h-10 flex-1 rounded-full text-sm font-semibold ${prefs.everyMin === e.v ? "bg-ink text-bg" : "bg-surface-2 text-muted"}`}
+                    >
+                      {e.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className="mb-2 text-sm font-medium text-muted">Das</p>
+                  <Stepper label="Hora de início" value={prefs.from} onChange={(v) => prefs.setPrefs({ from: Math.min(v, prefs.to - 1) })} min={0} max={22} tone="bg" />
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-medium text-muted">Até as</p>
+                  <Stepper label="Hora de fim" value={prefs.to} onChange={(v) => prefs.setPrefs({ to: Math.max(v, prefs.from + 1) })} min={1} max={24} tone="bg" />
+                </div>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => showWaterNotification("Hora de beber água", "Assim vai chegar o aviso no seu celular.")}
+              >
+                Mandar um aviso de teste
+              </Button>
+              <p className="rounded-2xl bg-surface-2 p-3 text-sm text-muted">
+                Por enquanto os avisos chegam enquanto o app estiver aberto ou rodando em segundo plano. Com o app
+                totalmente fechado o celular não deixa o site avisar sozinho.
+              </p>
+            </div>
+          )}
+          {note && (
+            <p role="alert" className="mt-3 rounded-2xl bg-rose/15 p-3 text-sm font-semibold text-rose">
+              {note}
+            </p>
+          )}
+          {perm === "denied" && !note && (
+            <p className="mt-3 rounded-2xl bg-rose/15 p-3 text-sm font-semibold text-rose">
+              As notificações estão bloqueadas pra esse app. Libere nas configurações do navegador ou do celular.
+            </p>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

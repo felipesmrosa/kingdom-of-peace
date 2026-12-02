@@ -12,6 +12,7 @@ Os dados ficam salvos no próprio aparelho (`localStorage`) e, se você entrar c
 - **Treinos**: a lista dos seus treinos em cima (cada um com uma cor) e a semana embaixo mostrando qual treino cai em cada dia. Cada treino tem nome, dias da semana, exercícios (séries, repetições alvo e quantas séries são de aquecimento, ordem editável) e, se quiser, **Cardio** com a meta em minutos.
 - **Evolução**: treinos por semana, totais, e a curva de carga, 1RM estimado ou volume de cada exercício, com a melhor série.
 - **Grupo**: painel pra treinar com amigos, em abas. Placar (pódio e classificação por treinos, tempo, volume e sequência), Evolução de cada pessoa, Recordes por exercício e Comparar (todo mundo no mesmo gráfico). Entra-se com um código de convite, e cada pessoa compartilha só números, nunca séries, observações ou nomes de treino.
+- **Água**: cartão na tela Hoje pra anotar (+200, +300, +500 ml), meta diária ajustável (o histórico guarda a meta de cada dia), gráfico da semana e lembretes por notificação enquanto o app está aberto ou em segundo plano.
 - **Registro**: qualquer treino pode ser reaberto depois pra editar tempo, séries, cargas e observações.
 - **Ajustes**: login com Google e sincronização, backup em arquivo `.json` (baixar e importar) e instruções de instalação.
 

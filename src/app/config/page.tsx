@@ -10,6 +10,7 @@ import { Button, PageHeader } from "@/components/ui";
 export default function ConfigPage() {
   const routines = useStore((s) => s.routines);
   const sessions = useStore((s) => s.sessions);
+  const water = useStore((s) => s.water);
   const importData = useStore((s) => s.importData);
   const resetAll = useStore((s) => s.resetAll);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -24,6 +25,7 @@ export default function ConfigPage() {
       exportedAt: new Date().toISOString(),
       routines,
       sessions,
+      water,
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");

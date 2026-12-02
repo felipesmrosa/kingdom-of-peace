@@ -10,9 +10,21 @@ import type {
   Session,
   SessionStatus,
   SetLog,
+  WaterDay,
 } from "./types";
 import { todayKey } from "./dates";
 import { uid } from "./id";
+
+export const DEFAULT_WATER_GOAL = 2500;
+
+/** Meta de água que vale numa data: a do dia, ou a do dia anterior mais recente. */
+export function waterGoalFor(water: WaterDay[], date: string): number {
+  let best: WaterDay | null = null;
+  for (const d of water) if (d.date <= date && (!best || d.date > best.date)) best = d;
+  return best?.goal ?? DEFAULT_WATER_GOAL;
+}
+
+export const waterMlOn = (water: WaterDay[], date: string) => water.find((d) => d.date === date)?.ml ?? 0;
 
 export const normName = (s: string) => s.trim().toLowerCase();
 
@@ -78,6 +90,10 @@ export function buildCardio(routine: Routine | null): CardioLog | null {
 type State = {
   routines: Routine[];
   sessions: Session[];
+  water: WaterDay[];
+
+  addWater: (date: string, deltaMl: number) => void;
+  setWaterGoal: (goalMl: number, date?: string) => void;
 
   addRoutine: (init?: Partial<Omit<Routine, "id">>) => string;
   updateRoutine: (id: string, fn: (r: Routine) => Routine) => void;
@@ -100,6 +116,7 @@ export const useStore = create<State>()(
     (set, get) => ({
       routines: [],
       sessions: [],
+      water: [],
 
       addRoutine: (init) => {
         const id = uid();
@@ -193,22 +210,41 @@ export const useStore = create<State>()(
 
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
 
+      addWater: (date, deltaMl) =>
+        set((s) => {
+          const cur = s.water.find((d) => d.id === date);
+          const ml = Math.max(0, Math.round((cur?.ml ?? 0) + deltaMl));
+          const next: WaterDay = { id: date, date, ml, goal: cur?.goal ?? waterGoalFor(s.water, date) };
+          return { water: cur ? s.water.map((d) => (d.id === date ? next : d)) : [...s.water, next] };
+        }),
+
+      setWaterGoal: (goalMl, date = todayKey()) =>
+        set((s) => {
+          const goal = Math.min(10000, Math.max(250, Math.round(goalMl)));
+          const cur = s.water.find((d) => d.id === date);
+          const next: WaterDay = { id: date, date, ml: cur?.ml ?? 0, goal };
+          return { water: cur ? s.water.map((d) => (d.id === date ? next : d)) : [...s.water, next] };
+        }),
+
       importData: (raw) => {
         if (!raw || typeof raw !== "object") return false;
         const o = raw as Partial<BackupFile>;
         if (!Array.isArray(o.routines) || !Array.isArray(o.sessions)) return false;
         const routines = o.routines.map(sanitizeRoutine).filter((r): r is Routine => r !== null);
         const sessions = o.sessions.map(sanitizeSession).filter((x): x is Session => x !== null);
-        set({ routines, sessions });
+        const water = Array.isArray(o.water)
+          ? o.water.map(sanitizeWater).filter((x): x is WaterDay => x !== null)
+          : [];
+        set({ routines, sessions, water });
         return true;
       },
 
-      resetAll: () => set({ routines: [], sessions: [] }),
+      resetAll: () => set({ routines: [], sessions: [], water: [] }),
     }),
     {
       name: "kop-v1",
       version: 1,
-      partialize: (s) => ({ routines: s.routines, sessions: s.sessions }),
+      partialize: (s) => ({ routines: s.routines, sessions: s.sessions, water: s.water }),
     }
   )
 );
@@ -278,5 +314,15 @@ export function sanitizeSession(x: unknown): Session | null {
             : [],
         }))
       : [],
+  };
+}
+
+export function sanitizeWater(x: unknown): WaterDay | null {
+  if (!isObj(x) || typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
+  return {
+    id: x.date,
+    date: x.date,
+    ml: Math.max(0, Math.round(num(x.ml))),
+    goal: Math.min(10000, Math.max(250, Math.round(num(x.goal, DEFAULT_WATER_GOAL)))),
   };
 }

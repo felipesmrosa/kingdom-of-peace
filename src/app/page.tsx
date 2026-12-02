@@ -16,6 +16,7 @@ import {
 import { currentStreak, dayStatus, weekSummary } from "@/lib/stats";
 import { DayDot, STATUS_LABEL } from "@/components/DayDot";
 import { DayPanel, DaySheet } from "@/components/DayPanel";
+import { WaterCard } from "@/components/WaterCard";
 import { IconGear } from "@/components/icons";
 import { Button, LinkButton, PageHeader } from "@/components/ui";
 
@@ -81,6 +82,8 @@ export default function HojePage() {
         ) : (
           <DayPanel date={today} />
         )}
+
+        <WaterCard />
 
         <section aria-label="Semana" className="rounded-3xl bg-surface p-4">
           <div className="grid grid-cols-7 gap-1">

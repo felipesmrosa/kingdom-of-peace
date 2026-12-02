@@ -71,10 +71,22 @@ export type Session = {
   notes: string;
 };
 
+/** Água bebida em um dia. O id é a própria data. */
+export type WaterDay = {
+  id: string;
+  /** AAAA-MM-DD */
+  date: string;
+  /** ml bebidos no dia */
+  ml: number;
+  /** meta do dia em ml (a meta de um dia vale até alguém mudar) */
+  goal: number;
+};
+
 export type BackupFile = {
   app: "kingdom-of-peace";
   version: 1;
   exportedAt: string;
   routines: Routine[];
   sessions: Session[];
+  water?: WaterDay[];
 };

@@ -1,7 +1,7 @@
 // Service worker do Kingdom of Peace.
 // Os dados ficam no aparelho, então só precisamos manter o "casco" do app em cache
 // para ele abrir sem internet.
-const CACHE = "kop-shell-v1";
+const CACHE = "kop-shell-v2";
 const SHELL = ["/", "/calendario", "/treinos", "/evolucao", "/config"];
 
 self.addEventListener("install", (event) => {
@@ -63,5 +63,21 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("/") : undefined))
       )
+  );
+});
+
+// Toque numa notificação (ex.: lembrete de água): abre o app na tela certa.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) {
+          c.navigate("/agua").catch(() => {});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow("/agua");
+    })
   );
 });
