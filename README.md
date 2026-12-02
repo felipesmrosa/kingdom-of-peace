@@ -52,7 +52,7 @@ O projeto usa o Firebase `kingdom-of-peace-e6c8a`. Os dados ficam em `users/{uid
 
 ## Aviso de fim de descanso com o app fechado
 
-O fim do descanso chega como notificação com vibração mesmo com o app em segundo plano. Isso usa push de verdade (`src/app/api/rest-push` agenda e `src/app/api/send-push` envia) e o QStash (Upstash, plano grátis) pra marcar a hora. Variáveis de ambiente na Vercel: `VAPID_PRIVATE_KEY`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` e, opcional, `VAPID_SUBJECT` (um `mailto:`). Sem elas o app funciona igual, só sem o aviso em segundo plano.
+O fim do descanso chega como notificação com vibração mesmo com o app em segundo plano. Isso usa push de verdade (`src/app/api/rest-push` agenda e `src/app/api/send-push` envia) e o QStash (Upstash, plano grátis) pra marcar a hora. Variáveis de ambiente na Vercel: `VAPID_PRIVATE_KEY`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` e, opcional, `VAPID_SUBJECT` (um `mailto:`). Se usar a região US do QStash, defina também `QSTASH_URL` com o endereço que aparece na página da região (na região EU não precisa). Sem elas o app funciona igual, só sem o aviso em segundo plano.
 
 ## Sobre os dados
 

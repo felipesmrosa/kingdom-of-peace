@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     return json({ error: "bad-request" }, 400);
   }
 
-  const client = new Client({ token });
+  const client = new Client({ token, baseUrl: process.env.QSTASH_URL || undefined });
   if (typeof body.previousId === "string" && body.previousId) {
     await client.messages.delete(body.previousId).catch(() => {});
   }
@@ -71,6 +71,6 @@ export async function DELETE(req: Request) {
   const token = process.env.QSTASH_TOKEN;
   const id = new URL(req.url).searchParams.get("id");
   if (!token || !id) return json({ error: "bad-request" }, 400);
-  await new Client({ token }).messages.delete(id).catch(() => {});
+  await new Client({ token, baseUrl: process.env.QSTASH_URL || undefined }).messages.delete(id).catch(() => {});
   return json({ ok: true });
 }
