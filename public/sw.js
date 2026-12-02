@@ -1,7 +1,7 @@
 // Service worker do Kingdom of Peace.
 // Os dados ficam no aparelho, então só precisamos manter o "casco" do app em cache
 // para ele abrir sem internet.
-const CACHE = "kop-shell-v4";
+const CACHE = "kop-shell-v5";
 const SHELL = ["/", "/calendario", "/treinos", "/evolucao", "/config"];
 
 self.addEventListener("install", (event) => {
@@ -99,7 +99,8 @@ self.addEventListener("push", (event) => {
         badge: "/icons/icon-192.png",
         tag: data.tag || "kop",
         renotify: true,
-        vibrate: [250, 120, 250],
+        vibrate: [500, 150, 500, 150, 900],
+        silent: false,
         data: { url: data.url || "/" },
       });
     })

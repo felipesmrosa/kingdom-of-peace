@@ -48,13 +48,14 @@ export const markReminderNow = () => {
 
 /** Notificação com vibração. Tocar nela abre o app em `url`. */
 export async function notify(title: string, body: string, opts: { tag?: string; url?: string } = {}) {
-  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean } = {
+  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean; silent?: boolean } = {
     body,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     tag: opts.tag ?? "agua",
     renotify: true,
-    vibrate: [250, 120, 250],
+    vibrate: [500, 150, 500, 150, 900],
+    silent: false,
     data: { url: opts.url ?? "/agua" },
   };
   try {
