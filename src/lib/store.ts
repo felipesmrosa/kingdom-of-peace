@@ -36,7 +36,7 @@ export function lastSets(sessions: Session[], name: string, excludeId?: string):
     .sort((a, b) => b.date.localeCompare(a.date) || (b.endedAt ?? 0) - (a.endedAt ?? 0));
   for (const s of sorted) {
     const ex = s.exercises.find((e) => normName(e.name) === n);
-    const done = ex?.sets.filter((x) => x.done) ?? [];
+    const done = ex && !ex.skipped ? ex.sets.filter((x) => x.done) : [];
     if (done.length > 0) return done;
   }
   return null;
@@ -304,6 +304,7 @@ export function sanitizeSession(x: unknown): Session | null {
       ? x.exercises.filter(isObj).map((e) => ({
           id: str(e.id, uid()),
           name: str(e.name, "Exercício"),
+          ...(e.skipped === true ? { skipped: true } : {}),
           sets: Array.isArray(e.sets)
             ? e.sets.filter(isObj).map((st) => ({
                 id: str(st.id, uid()),

@@ -70,6 +70,27 @@ export function ExerciseCard({
         )
       : null;
 
+  if (exercise.skipped) {
+    return (
+      <section className="rounded-3xl bg-surface p-4 opacity-80">
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold leading-snug">{exercise.name}</h3>
+            <p className="text-sm text-muted">Você marcou que não vai fazer hoje. Não conta no treino.</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 text-sm font-bold text-muted">Pulado hoje</span>
+        </header>
+        <button
+          type="button"
+          onClick={() => onChange({ ...exercise, skipped: false })}
+          className="mt-3 min-h-11 w-full rounded-2xl text-sm font-semibold text-muted"
+        >
+          Desfazer, vou fazer
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="rounded-3xl bg-surface p-4">
       <header className="mb-3 flex items-start justify-between gap-3">
@@ -180,18 +201,30 @@ export function ExerciseCard({
           + Aquecimento
         </button>
       </div>
-      {exercise.sets.length > 0 && (
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {exercise.sets.length > 0 ? (
+          <button
+            type="button"
+            aria-pressed={editing}
+            onClick={() => setEditing((v) => !v)}
+            className={`min-h-11 rounded-2xl text-sm font-semibold ${editing ? "bg-rose/15 text-rose" : "text-muted"}`}
+          >
+            {editing ? "Pronto" : "Excluir séries"}
+          </button>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
-          aria-pressed={editing}
-          onClick={() => setEditing((v) => !v)}
-          className={`mt-2 min-h-11 w-full rounded-2xl text-sm font-semibold ${
-            editing ? "bg-rose/15 text-rose" : "text-muted"
-          }`}
+          onClick={() => {
+            setEditing(false);
+            onChange({ ...exercise, skipped: true });
+          }}
+          className="min-h-11 rounded-2xl text-sm font-semibold text-muted"
         >
-          {editing ? "Pronto" : "Excluir séries"}
+          Não vou fazer hoje
         </button>
-      )}
+      </div>
     </section>
   );
 }

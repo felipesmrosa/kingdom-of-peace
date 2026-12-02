@@ -52,6 +52,8 @@ export type ExerciseLog = {
   id: string;
   name: string;
   sets: SetLog[];
+  /** "não vou fazer hoje": as séries ficam guardadas, mas não contam em nada */
+  skipped?: boolean;
 };
 
 export type SessionStatus = "active" | "done" | "skipped";
