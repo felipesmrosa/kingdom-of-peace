@@ -51,7 +51,7 @@ export async function notify(title: string, body: string, opts: { tag?: string; 
   const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean; silent?: boolean } = {
     body,
     icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png",
     tag: opts.tag ?? "agua",
     renotify: true,
     vibrate: [800, 200, 800, 200, 800, 200, 1400],
