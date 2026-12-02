@@ -3,17 +3,18 @@ import type { Session } from "./types";
 /** Texto do treino pra colar no WhatsApp (*negrito* e _itálico_): a melhor série de cada exercício. */
 export function workoutText(s: Session): string {
   const [, m, d] = s.date.split("-");
-  const lines: string[] = [`*${s.routineName} - ${d}/${m}*`, ""];
+  const lines: string[] = [`*${s.routineName.trim()} - ${d}/${m}*`, ""];
   for (const ex of s.exercises) {
+    const name = ex.name.trim();
     if (ex.skipped) {
-      lines.push(`*${ex.name}* - _pulou_`);
+      lines.push(`*${name}* - _pulou_`);
       continue;
     }
     const work = ex.sets.filter((x) => x.done && !x.warmup);
     if (work.length === 0) continue;
     const best = work.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a));
     const kg = `${+best.weight.toFixed(2)}`.replace(".", ",");
-    lines.push(`*${ex.name}* - _${best.weight > 0 ? `${best.reps} reps de ${kg} kg` : `${best.reps} reps`}_`);
+    lines.push(`*${name}* - _${best.weight > 0 ? `${best.reps} reps de ${kg} kg` : `${best.reps} reps`}_`);
   }
   if (s.cardio) {
     if (s.cardio.skipped && !s.cardio.done) lines.push("*Cardio* - _pulou_");
