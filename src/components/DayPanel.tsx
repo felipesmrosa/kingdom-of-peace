@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
+import { copyText, workoutText } from "@/lib/share";
 import { formatDuration, formatVolume, longDate, todayKey } from "@/lib/dates";
 import { plannedFor, sessionVolume, setsDone } from "@/lib/stats";
 import type { Routine, Session } from "@/lib/types";
@@ -123,6 +124,13 @@ export function DayPanel({ date }: { date: string }) {
   const [checkin, setCheckin] = useState<{ routine: Routine | null } | null>(null);
   const [pick, setPick] = useState<"start" | "checkin" | null>(null);
 
+  const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null);
+  const copy = async (s: Session) => {
+    const ok = await copyText(workoutText(s));
+    setCopied({ id: s.id, ok });
+    setTimeout(() => setCopied(null), 2500);
+  };
+
   const start = (routine: Routine | null) => {
     startSession(routine?.id ?? null, date);
     router.push("/sessao");
@@ -160,7 +168,14 @@ export function DayPanel({ date }: { date: string }) {
               {sessionVolume(s) > 0 && `, ${formatVolume(sessionVolume(s))} levantados`}
               {s.cardio?.done && `, cardio de ${formatDuration(s.cardio.doneMin)}`}
             </p>
-            <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => copy(s)}
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-ink px-4 text-base font-semibold text-bg active:scale-[0.98]"
+            >
+              {copied?.id === s.id ? (copied.ok ? "Copiado! Cola no WhatsApp" : "Não deu pra copiar") : "Copiar treino"}
+            </button>
+            <div className="mt-2 flex gap-2">
               <Link
                 href={`/registro/${s.id}`}
                 className="inline-flex min-h-10 flex-1 items-center justify-center rounded-2xl bg-ink/20 px-4 text-sm font-semibold"
