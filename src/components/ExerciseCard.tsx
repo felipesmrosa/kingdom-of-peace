@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { ExerciseLog, SetLog } from "@/lib/types";
 import { uid } from "@/lib/id";
 import { formatWeight } from "@/lib/dates";
@@ -20,6 +21,8 @@ export function ExerciseCard({
   onRemove: () => void;
   onSetDone?: () => void;
 }) {
+  const [editing, setEditing] = useState(false);
+
   const patchSet = (id: string, patch: Partial<SetLog>) =>
     onChange({
       ...exercise,
@@ -41,7 +44,22 @@ export function ExerciseCard({
     });
   };
 
-  const removeLastSet = () => onChange({ ...exercise, sets: exercise.sets.slice(0, -1) });
+  /** Aquecimento sempre vem antes das séries de trabalho. */
+  const addWarmup = () => {
+    const warmCount = exercise.sets.filter((x) => x.warmup).length;
+    const firstWork = workSets[0];
+    // sugestão: metade da carga da primeira série de trabalho, em passos de 2,5 kg
+    const weight = firstWork ? Math.round((firstWork.weight * 0.5) / 2.5) * 2.5 : 0;
+    const sets = [...exercise.sets];
+    sets.splice(warmCount, 0, { id: uid(), weight, reps: 10, done: false, warmup: true });
+    onChange({ ...exercise, sets });
+  };
+
+  const removeSet = (id: string) => {
+    const sets = exercise.sets.filter((x) => x.id !== id);
+    onChange({ ...exercise, sets });
+    if (sets.length === 0) setEditing(false);
+  };
 
   const doneCount = workSets.filter((s) => s.done).length;
   const prevWork = previous?.filter((x) => !x.warmup) ?? [];
@@ -101,7 +119,7 @@ export function ExerciseCard({
               )}
               <div
                 className={`grid grid-cols-[1.5rem_1fr_1fr_2.75rem] items-center gap-2 rounded-2xl p-2 transition-colors ${
-                  s.done ? "bg-moss/15" : s.warmup ? "bg-saffron/20" : "bg-bg"
+                  editing ? "bg-rose/10" : s.done ? "bg-moss/15" : s.warmup ? "bg-saffron/20" : "bg-bg"
                 }`}
               >
                 <span className="num text-center text-sm font-bold text-muted">{n}</span>
@@ -118,45 +136,62 @@ export function ExerciseCard({
                   max={200}
                   onChange={(v) => patchSet(s.id, { reps: v })}
                 />
-                <button
-                  type="button"
-                  aria-pressed={s.done}
-                  aria-label={labels.done}
-                  onClick={() => {
-                    patchSet(s.id, { done: !s.done });
-                    // Aquecimento não dispara o descanso entre séries.
-                    if (!s.done && !s.warmup) onSetDone?.();
-                  }}
-                  className={`grid size-11 place-items-center rounded-full ${
-                    s.done ? "pop bg-moss text-on-moss" : "bg-surface-2 text-muted"
-                  }`}
-                >
-                  <IconCheck width={22} height={22} />
-                </button>
+                {editing ? (
+                  <button
+                    type="button"
+                    aria-label={s.warmup ? `Excluir aquecimento ${n}` : `Excluir série ${n}`}
+                    onClick={() => removeSet(s.id)}
+                    className="grid size-11 place-items-center rounded-full bg-rose/15 text-rose active:scale-95"
+                  >
+                    <IconTrash width={22} height={22} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    aria-pressed={s.done}
+                    aria-label={labels.done}
+                    onClick={() => {
+                      patchSet(s.id, { done: !s.done });
+                      // Aquecimento não dispara o descanso entre séries.
+                      if (!s.done && !s.warmup) onSetDone?.();
+                    }}
+                    className={`grid size-11 place-items-center rounded-full ${
+                      s.done ? "pop bg-moss text-on-moss" : "bg-surface-2 text-muted"
+                    }`}
+                  >
+                    <IconCheck width={22} height={22} />
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          onClick={addSet}
-          className="min-h-11 flex-1 rounded-2xl bg-surface-2 text-sm font-semibold"
-        >
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={addSet} className="min-h-11 rounded-2xl bg-surface-2 text-sm font-semibold">
           + Série
         </button>
-        {workSets.length > 1 && (
-          <button
-            type="button"
-            onClick={removeLastSet}
-            className="min-h-11 rounded-2xl px-4 text-sm font-semibold text-muted"
-          >
-            Tirar a última
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={addWarmup}
+          className="min-h-11 rounded-2xl bg-saffron/25 text-sm font-semibold"
+        >
+          + Aquecimento
+        </button>
       </div>
+      {exercise.sets.length > 0 && (
+        <button
+          type="button"
+          aria-pressed={editing}
+          onClick={() => setEditing((v) => !v)}
+          className={`mt-2 min-h-11 w-full rounded-2xl text-sm font-semibold ${
+            editing ? "bg-rose/15 text-rose" : "text-muted"
+          }`}
+        >
+          {editing ? "Pronto" : "Excluir séries"}
+        </button>
+      )}
     </section>
   );
 }
