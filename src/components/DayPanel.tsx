@@ -247,6 +247,13 @@ export function DayPanel({ date }: { date: string }) {
         </div>
       ))}
 
+      {/* Hoje com treino pendente: deixa escolher qualquer outro treino (ex.: o de ontem que ficou pra hoje) */}
+      {isToday && pending.length > 0 && routines.length > 1 && (
+        <Button variant="ghost" onClick={() => setPick("start")} disabled={!!activeAnywhere}>
+          Escolher outro treino
+        </Button>
+      )}
+
       {planned.length === 0 && daySessions.length === 0 && (
         <div className="rounded-3xl bg-surface p-5">
           <h3 className="text-xl font-bold">{isFuture ? "Dia de descanso" : "Sem treino nesse dia"}</h3>
