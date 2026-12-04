@@ -14,6 +14,7 @@ export default function RefeicaoPage() {
   const perWeek = useMealPrefs((s) => s.perWeek);
   const setPerWeek = useMealPrefs((s) => s.setPerWeek);
   const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState<string[] | null>(null);
   const today = todayKey();
 
   const week = mealsInWeek(meals, today);
@@ -65,9 +66,16 @@ export default function RefeicaoPage() {
               <ul className="flex flex-col gap-3">
                 {g.items.map((m) => (
                   <li key={m.id} className="flex items-center gap-3">
-                    {m.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={m.photo} alt="" className="size-16 shrink-0 rounded-2xl object-cover" />
+                    {m.photos?.length ? (
+                      <button type="button" onClick={() => setViewing(m.photos!)} aria-label="Ver fotos" className="relative size-16 shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={m.photos[0]} alt="" className="size-16 rounded-2xl object-cover" />
+                        {m.photos.length > 1 && (
+                          <span className="absolute -bottom-1 -right-1 rounded-full bg-ink px-1.5 text-xs font-bold text-bg">
+                            {m.photos.length}
+                          </span>
+                        )}
+                      </button>
                     ) : (
                       <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-surface-2 text-2xl" aria-hidden="true">🍽️</div>
                     )}
@@ -94,6 +102,17 @@ export default function RefeicaoPage() {
         )}
       </div>
       <MealSheet open={open} onClose={() => setOpen(false)} />
+      {viewing && (
+        <div role="dialog" aria-label="Fotos da refeição" className="fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-black/90 p-4">
+          <button onClick={() => setViewing(null)} className="min-h-12 self-end rounded-2xl bg-white/15 px-5 font-semibold text-white">
+            Fechar
+          </button>
+          {viewing.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={src} alt={`Foto ${i + 1}`} className="w-full rounded-2xl" />
+          ))}
+        </div>
+      )}
     </>
   );
 }

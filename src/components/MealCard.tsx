@@ -8,6 +8,8 @@ import { useStore } from "@/lib/store";
 import { IconChevronRight } from "./icons";
 import { Button, Sheet } from "./ui";
 
+const MAX_PHOTOS = 6;
+
 /** Bolinhas da semana: cheias = refeições livres já usadas, vazias = o que ainda sobra. */
 export function MealDots({ used, limit }: { used: number; limit: number }) {
   const total = Math.max(limit, used);
@@ -75,28 +77,32 @@ export function MealSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [qty, setQty] = useState("");
   const [kcal, setKcal] = useState("");
   const [date, setDate] = useState(todayKey());
-  const [photo, setPhoto] = useState<string | undefined>();
+  const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
+  const galRef = useRef<HTMLInputElement>(null);
 
   const reset = () => {
     setWhat("");
     setQty("");
     setKcal("");
-    setPhoto(undefined);
+    setPhotos([]);
     setErr(null);
     setDate(todayKey());
   };
 
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
+  const pick = async (files: FileList | null) => {
+    const list = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length);
+    if (list.length === 0) return;
     setBusy(true);
     setErr(null);
     try {
-      setPhoto(await compressPhoto(file));
+      const done: string[] = [];
+      for (const f of list) done.push(await compressPhoto(f));
+      setPhotos((p) => [...p, ...done].slice(0, MAX_PHOTOS));
     } catch {
-      setErr("Não consegui ler essa foto.");
+      setErr("Não consegui ler uma das fotos.");
     } finally {
       setBusy(false);
     }
@@ -109,7 +115,7 @@ export function MealSheet({ open, onClose }: { open: boolean; onClose: () => voi
       what: what.trim() || "Refeição livre",
       qty: qty.trim(),
       kcal: Number.isFinite(k) ? k : null,
-      ...(photo ? { photo } : {}),
+      ...(photos.length ? { photos } : {}),
     });
     reset();
     onClose();
@@ -139,20 +145,36 @@ export function MealSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <input type="date" className={field} value={date} max={todayKey()} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </label>
 
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
-        {photo ? (
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="Foto da refeição" className="size-20 rounded-2xl object-cover" />
-            <Button size="sm" onClick={() => setPhoto(undefined)}>
-              Tirar foto
-            </Button>
-          </div>
-        ) : (
-          <Button onClick={() => fileRef.current?.click()} disabled={busy}>
-            {busy ? "Carregando…" : "Tirar ou escolher foto"}
-          </Button>
+        {/* Câmera (tira na hora) e galeria (várias de uma vez) */}
+        <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
+        <input ref={galRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void pick(e.target.files); e.target.value = ""; }} />
+        {photos.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {photos.map((src, i) => (
+              <li key={i} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={`Foto ${i + 1}`} className="size-20 rounded-2xl object-cover" />
+                <button
+                  type="button"
+                  aria-label={`Remover foto ${i + 1}`}
+                  onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}
+                  className="absolute -right-1.5 -top-1.5 grid size-7 place-items-center rounded-full bg-ink text-sm font-bold text-bg"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={() => camRef.current?.click()} disabled={busy || photos.length >= MAX_PHOTOS}>
+            {busy ? "Carregando…" : "Tirar foto"}
+          </Button>
+          <Button onClick={() => galRef.current?.click()} disabled={busy || photos.length >= MAX_PHOTOS}>
+            Da galeria
+          </Button>
+        </div>
+        {photos.length >= MAX_PHOTOS && <p className="text-sm text-muted">Máximo de {MAX_PHOTOS} fotos.</p>}
         {err && <p role="alert" className="text-sm font-semibold text-rose">{err}</p>}
 
         <Button variant="primary" onClick={save} disabled={busy}>

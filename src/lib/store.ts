@@ -358,14 +358,18 @@ export function sanitizeMeal(x: unknown): FreeMeal | null {
   if (!isObj(x) || typeof x.id !== "string") return null;
   if (typeof x.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return null;
   const kcal = typeof x.kcal === "number" && Number.isFinite(x.kcal) && x.kcal >= 0 ? Math.round(x.kcal) : null;
-  const photo = typeof x.photo === "string" && x.photo.startsWith("data:image/") ? x.photo : undefined;
+  // `photo` (uma só) é o formato antigo; hoje são várias em `photos`.
+  const rawPhotos = Array.isArray(x.photos) ? x.photos : typeof x.photo === "string" ? [x.photo] : [];
+  const photos = rawPhotos
+    .filter((p): p is string => typeof p === "string" && p.startsWith("data:image/"))
+    .slice(0, 6);
   return {
     id: x.id,
     date: x.date,
     what: str(x.what, "Refeição livre"),
     qty: str(x.qty),
     kcal,
-    ...(photo ? { photo } : {}),
+    ...(photos.length ? { photos } : {}),
     createdAt: num(x.createdAt),
   };
 }

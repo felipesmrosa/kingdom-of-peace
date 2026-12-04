@@ -96,8 +96,8 @@ export type FreeMeal = {
   qty: string;
   /** null quando não sabe */
   kcal: number | null;
-  /** foto pequena já comprimida (data URL JPEG), opcional */
-  photo?: string;
+  /** fotos pequenas já comprimidas (data URL JPEG), opcionais */
+  photos?: string[];
   createdAt: number;
 };
 
