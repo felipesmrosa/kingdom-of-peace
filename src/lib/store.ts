@@ -366,7 +366,8 @@ export function sanitizeMeal(x: unknown): FreeMeal | null {
   return {
     id: x.id,
     date: x.date,
-    what: str(x.what, "Refeição livre"),
+    ...(x.kind === "slip" ? { kind: "slip" as const } : {}),
+    what: str(x.what, x.kind === "slip" ? "Furei a dieta" : "Refeição livre"),
     qty: str(x.qty),
     kcal,
     ...(photos.length ? { photos } : {}),

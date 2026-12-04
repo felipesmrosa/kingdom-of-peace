@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { todayKey } from "@/lib/dates";
-import { compressPhoto, mealsInWeek, useMealPrefs } from "@/lib/meals";
+import { compressPhoto, isSlip, mealsInWeek, useMealPrefs } from "@/lib/meals";
 import { useStore } from "@/lib/store";
 import { IconChevronRight } from "./icons";
 import { Button, Sheet } from "./ui";
@@ -31,9 +31,11 @@ export function MealDots({ used, limit }: { used: number; limit: number }) {
 export function MealCard() {
   const meals = useStore((s) => s.meals);
   const perWeek = useMealPrefs((s) => s.perWeek);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"free" | "slip" | null>(null);
   const today = todayKey();
-  const used = mealsInWeek(meals, today).length;
+  const week = mealsInWeek(meals, today);
+  const used = week.filter((m) => !isSlip(m)).length;
+  const slips = week.filter(isSlip).length;
   const left = perWeek - used;
 
   const status =
@@ -62,16 +64,24 @@ export function MealCard() {
           <MealDots used={used} limit={perWeek} />
         </div>
       )}
-      <Button className="mt-4 w-full" onClick={() => setOpen(true)}>
+      {slips > 0 && (
+        <p className="mt-3 text-sm font-semibold text-rose">
+          {slips === 1 ? "1 furo na dieta essa semana" : `${slips} furos na dieta essa semana`}
+        </p>
+      )}
+      <Button className="mt-4 w-full" onClick={() => setOpen("free")}>
         Registrar refeição livre
       </Button>
-      <MealSheet open={open} onClose={() => setOpen(false)} />
+      <Button className="mt-2 w-full" onClick={() => setOpen("slip")}>
+        Furei a dieta
+      </Button>
+      <MealSheet open={open !== null} kind={open ?? "free"} onClose={() => setOpen(null)} />
     </section>
   );
 }
 
 /** Formulário de refeição livre: o que comeu, quantidade, kcal e foto (tudo opcional menos o "o que"). */
-export function MealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MealSheet({ open, onClose, kind = "free" }: { open: boolean; onClose: () => void; kind?: "free" | "slip" }) {
   const addMeal = useStore((s) => s.addMeal);
   const [what, setWhat] = useState("");
   const [qty, setQty] = useState("");
@@ -112,7 +122,8 @@ export function MealSheet({ open, onClose }: { open: boolean; onClose: () => voi
     const k = parseInt(kcal.replace(/\D/g, ""), 10);
     addMeal({
       date,
-      what: what.trim() || "Refeição livre",
+      ...(kind === "slip" ? { kind: "slip" as const } : {}),
+      what: what.trim() || (kind === "slip" ? "Furei a dieta" : "Refeição livre"),
       qty: qty.trim(),
       kcal: Number.isFinite(k) ? k : null,
       ...(photos.length ? { photos } : {}),
@@ -124,11 +135,11 @@ export function MealSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const field = "min-h-12 w-full rounded-2xl bg-bg px-4 text-base outline-none focus-visible:outline-2";
 
   return (
-    <Sheet open={open} onClose={onClose} title="Refeição livre">
+    <Sheet open={open} onClose={onClose} title={kind === "slip" ? "Furei a dieta" : "Refeição livre"}>
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           O que você comeu
-          <input className={field} value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Ex.: pizza, hambúrguer, sorvete" />
+          <input className={field} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={kind === "slip" ? "Ex.: bolo, refrigerante, lanche" : "Ex.: pizza, hambúrguer, sorvete"} />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">

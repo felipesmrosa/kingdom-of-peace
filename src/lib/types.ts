@@ -91,6 +91,8 @@ export type FreeMeal = {
   id: string;
   /** AAAA-MM-DD */
   date: string;
+  /** "slip" = furou a dieta (ponto negativo). Ausente = refeição livre combinada. */
+  kind?: "free" | "slip";
   what: string;
   /** quantidade em texto livre (ex.: "2 fatias", "300 g"). Vazio se não souber. */
   qty: string;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { longDate, startOfWeekKey, todayKey } from "@/lib/dates";
-import { mealsInWeek, useMealPrefs } from "@/lib/meals";
+import { isSlip, mealsInWeek, useMealPrefs } from "@/lib/meals";
 import { useStore } from "@/lib/store";
 import { MealDots, MealSheet } from "@/components/MealCard";
 import { IconTrash } from "@/components/icons";
@@ -13,12 +13,15 @@ export default function RefeicaoPage() {
   const deleteMeal = useStore((s) => s.deleteMeal);
   const perWeek = useMealPrefs((s) => s.perWeek);
   const setPerWeek = useMealPrefs((s) => s.setPerWeek);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"free" | "slip" | null>(null);
   const [viewing, setViewing] = useState<string[] | null>(null);
   const today = todayKey();
 
-  const week = mealsInWeek(meals, today);
-  const weekKcal = week.reduce((a, m) => a + (m.kcal ?? 0), 0);
+  const weekAll = mealsInWeek(meals, today);
+  const week = weekAll.filter((m) => !isSlip(m));
+  const weekSlips = weekAll.length - week.length;
+  const totalSlips = meals.filter(isSlip).length;
+  const weekKcal = weekAll.reduce((a, m) => a + (m.kcal ?? 0), 0);
 
   // Histórico agrupado por semana, da mais recente pra mais antiga.
   const sorted = [...meals].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
@@ -41,8 +44,15 @@ export default function RefeicaoPage() {
             {weekKcal > 0 && <> · {weekKcal} kcal anotadas</>}
           </p>
           <MealDots used={week.length} limit={perWeek} />
-          <Button variant="primary" className="mt-4 w-full" onClick={() => setOpen(true)}>
+          <p className={`mt-3 text-sm font-semibold ${weekSlips > 0 ? "text-rose" : "text-muted"}`}>
+            {weekSlips === 0 ? "Nenhum furo na dieta essa semana" : weekSlips === 1 ? "1 furo na dieta essa semana" : `${weekSlips} furos na dieta essa semana`}
+            {totalSlips > 0 && <span className="font-medium text-muted"> · {totalSlips} no total</span>}
+          </p>
+          <Button variant="primary" className="mt-4 w-full" onClick={() => setOpen("free")}>
             Registrar refeição livre
+          </Button>
+          <Button className="mt-2 w-full" onClick={() => setOpen("slip")}>
+            Furei a dieta
           </Button>
         </section>
 
@@ -61,7 +71,8 @@ export default function RefeicaoPage() {
             <section key={g.start} className="rounded-3xl bg-surface p-5">
               <h2 className="mb-3 text-base font-bold">
                 {g.start === startOfWeekKey(today) ? "Essa semana" : `Semana de ${longDate(g.start)}`}
-                <span className="ml-2 text-sm font-medium text-muted">{g.items.length}</span>
+                <span className="ml-2 text-sm font-medium text-muted">{g.items.filter((x) => !isSlip(x)).length} livres</span>
+                {g.items.some(isSlip) && <span className="ml-2 text-sm font-semibold text-rose">{g.items.filter(isSlip).length} furos</span>}
               </h2>
               <ul className="flex flex-col gap-3">
                 {g.items.map((m) => (
@@ -80,7 +91,10 @@ export default function RefeicaoPage() {
                       <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-surface-2 text-2xl" aria-hidden="true">🍽️</div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{m.what}</p>
+                      <p className="truncate font-semibold">
+                        {isSlip(m) && <span className="mr-1.5 rounded-full bg-rose px-2 py-0.5 text-xs font-bold text-white">Furou</span>}
+                        {m.what}
+                      </p>
                       <p className="text-sm text-muted">
                         {longDate(m.date)}
                         {m.qty && <> · {m.qty}</>}
@@ -89,7 +103,7 @@ export default function RefeicaoPage() {
                     </div>
                     <button
                       aria-label={`Apagar ${m.what}`}
-                      onClick={() => window.confirm("Apagar essa refeição livre?") && deleteMeal(m.id)}
+                      onClick={() => window.confirm(isSlip(m) ? "Apagar esse furo?" : "Apagar essa refeição livre?") && deleteMeal(m.id)}
                       className="grid size-10 shrink-0 place-items-center rounded-full text-muted active:bg-surface-2"
                     >
                       <IconTrash />
@@ -101,7 +115,7 @@ export default function RefeicaoPage() {
           ))
         )}
       </div>
-      <MealSheet open={open} onClose={() => setOpen(false)} />
+      <MealSheet open={open !== null} kind={open ?? "free"} onClose={() => setOpen(null)} />
       {viewing && (
         <div role="dialog" aria-label="Fotos da refeição" className="fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-black/90 p-4">
           <button onClick={() => setViewing(null)} className="min-h-12 self-end rounded-2xl bg-white/15 px-5 font-semibold text-white">

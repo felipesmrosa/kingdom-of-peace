@@ -43,3 +43,5 @@ export async function compressPhoto(file: File, max = 640, quality = 0.6): Promi
     URL.revokeObjectURL(url);
   }
 }
+
+export const isSlip = (m: FreeMeal) => m.kind === "slip";
