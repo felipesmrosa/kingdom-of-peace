@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDays, shortDate, startOfWeekKey, todayKey, WEEKDAY_SHORT, weekdayOf } from "@/lib/dates";
+import { addDays, longDate, shortDate, startOfWeekKey, todayKey, WEEKDAY_SHORT, weekdayOf } from "@/lib/dates";
 import { useStore, waterGoalFor, waterMlOn } from "@/lib/store";
 import {
   markReminderNow,
@@ -32,8 +32,12 @@ export default function AguaPage() {
   const setWaterGoal = useStore((s) => s.setWaterGoal);
   const prefs = useReminderPrefs();
   const today = todayKey();
-  const ml = waterMlOn(water, today);
-  const goal = waterGoalFor(water, today);
+  // Dia que está sendo editado (hoje por padrão; dá pra voltar e lançar o que esqueceu).
+  const [day, setDay] = useState(today);
+  const ml = waterMlOn(water, day);
+  const goal = waterGoalFor(water, day);
+  const goalToday = waterGoalFor(water, today);
+  const dayLabel = day === today ? "Hoje" : day === addDays(today, -1) ? "Ontem" : longDate(day);
   const [custom, setCustom] = useState(250);
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const [note, setNote] = useState<string | null>(null);
@@ -42,12 +46,12 @@ export default function AguaPage() {
     setPerm(notificationsSupported() ? Notification.permission : "unsupported");
   }, []);
 
-  const days = Array.from({ length: 7 }, (_, i) => addDays(startOfWeekKey(today), i));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(startOfWeekKey(day), i));
   const hit = days.filter((d) => d <= today && waterMlOn(water, d) >= waterGoalFor(water, d) && waterMlOn(water, d) > 0).length;
   const bars = days.map((d) => ({
     label: WEEKDAY_SHORT[weekdayOf(d)],
     value: Math.round((waterMlOn(water, d) / 1000) * 10) / 10,
-    highlight: d === today,
+    highlight: d === day,
   }));
 
   const toggleReminders = async (on: boolean) => {
@@ -70,8 +74,34 @@ export default function AguaPage() {
 
   return (
     <>
-      <PageHeader title="Água" subtitle="Meta de hoje" back="/" />
+      <PageHeader title="Água" subtitle={day === today ? "Meta de hoje" : `Meta de ${dayLabel.toLowerCase()}`} back="/" />
       <div className="flex flex-col gap-5 px-5">
+        <div className="flex items-center justify-between rounded-3xl bg-surface p-2">
+          <button
+            aria-label="Dia anterior"
+            onClick={() => setDay((d) => addDays(d, -1))}
+            className="grid size-12 place-items-center rounded-2xl text-2xl font-bold active:bg-surface-2"
+          >
+            ‹
+          </button>
+          <div className="text-center">
+            <p className="font-bold">{dayLabel}</p>
+            {day !== today && (
+              <button onClick={() => setDay(today)} className="min-h-8 text-sm font-semibold text-royal">
+                Voltar pra hoje
+              </button>
+            )}
+          </div>
+          <button
+            aria-label="Próximo dia"
+            onClick={() => setDay((d) => (d < today ? addDays(d, 1) : d))}
+            disabled={day >= today}
+            className="grid size-12 place-items-center rounded-2xl text-2xl font-bold active:bg-surface-2 disabled:opacity-30"
+          >
+            ›
+          </button>
+        </div>
+
         <section className="rounded-3xl bg-surface p-5">
           <div className="flex items-center gap-5">
             <WaterRing ml={ml} goal={goal} />
@@ -87,7 +117,7 @@ export default function AguaPage() {
             {WATER_QUICK.map((v) => (
               <button
                 key={v}
-                onClick={() => addWater(today, v)}
+                onClick={() => addWater(day, v)}
                 aria-label={`Beber ${v} ml`}
                 className="min-h-12 rounded-2xl bg-sky/15 text-base font-bold active:scale-[0.97]"
               >
@@ -99,12 +129,12 @@ export default function AguaPage() {
             <div className="flex-1">
               <Stepper label="Outra quantidade (ml)" value={custom} onChange={setCustom} step={50} min={50} max={2000} tone="bg" />
             </div>
-            <Button size="sm" onClick={() => addWater(today, custom)}>
+            <Button size="sm" onClick={() => addWater(day, custom)}>
               Adicionar
             </Button>
           </div>
           <button
-            onClick={() => addWater(today, -WATER_QUICK[0])}
+            onClick={() => addWater(day, -WATER_QUICK[0])}
             disabled={ml === 0}
             className="mt-3 min-h-10 w-full rounded-2xl text-sm font-semibold text-muted disabled:opacity-40"
           >
@@ -116,7 +146,7 @@ export default function AguaPage() {
           <h2 className="text-lg font-bold">Sua meta diária</h2>
           <p className="mt-1 text-sm text-muted">Vale de hoje em diante. O histórico mantém a meta de cada dia.</p>
           <div className="mt-3">
-            <Stepper label="Meta de água (ml)" value={goal} onChange={(v) => setWaterGoal(v)} step={250} min={250} max={10000} tone="bg" />
+            <Stepper label="Meta de água (ml)" value={goalToday} onChange={(v) => setWaterGoal(v)} step={250} min={250} max={10000} tone="bg" />
           </div>
         </section>
 
