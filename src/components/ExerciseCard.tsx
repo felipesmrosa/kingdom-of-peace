@@ -63,6 +63,7 @@ export function ExerciseCard({
 
   const doneCount = workSets.filter((s) => s.done).length;
   const prevWork = previous?.filter((x) => !x.warmup) ?? [];
+  const prevWarm = previous?.filter((x) => x.warmup) ?? [];
   const best =
     prevWork.length > 0
       ? prevWork.reduce((a, b) =>
@@ -132,6 +133,9 @@ export function ExerciseCard({
           const labels = s.warmup
             ? { load: `Carga do aquecimento ${n}`, reps: `Repetições do aquecimento ${n}`, done: `Aquecimento ${n} feito` }
             : { load: `Carga da série ${n}`, reps: `Repetições da série ${n}`, done: `Série ${n} feita` };
+          // Peso da mesma série na última vez (se não teve tantas séries, vale a última que teve).
+          const pool = s.warmup ? prevWarm : prevWork;
+          const prevOfSet = pool.length > 0 ? pool[Math.min(n, pool.length) - 1] : null;
           const showGroup = hasWarmup && (i === 0 || !!prevSet?.warmup !== !!s.warmup);
           return (
             <div key={s.id} className="flex flex-col gap-2">
@@ -184,6 +188,9 @@ export function ExerciseCard({
                   </button>
                 )}
               </div>
+              {prevOfSet && (
+                <p className="px-2 text-xs text-muted">Seu último peso foi: {formatWeight(prevOfSet.weight)}</p>
+              )}
             </div>
           );
         })}
